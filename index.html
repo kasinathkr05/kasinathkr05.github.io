@@ -10,16 +10,16 @@
 <meta property="og:title" content="Kasinath K.R — Portfolio">
 <meta property="og:description" content="Video producer, designer, digital marketer, web and app developer from Kottayam, Kerala.">
 <meta property="og:url" content="https://kasinathkr.in/">
-<meta property="og:image" content="https://kasinathkr.in/media/share-orange.jpg">
+<meta property="og:image" content="https://kasinathkr.in/media/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff6a00'/%3E%3Cpath d='M18 14h9v14l12-14h11L36 30l15 20H40L30 36l-3 3v11h-9z' fill='%230d0d0d'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23eb5939'/%3E%3Cpath d='M18 14h9v14l12-14h11L36 30l15 20H40L30 36l-3 3v11h-9z' fill='%230d0d0d'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#0d0d0d">
 <link rel="preload" href="media/fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="media/fonts/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style id="fonts">@font-face{font-family:"League Spartan";font-weight:200 1000;font-display:swap;src:url(media/fonts/league-spartan.woff2) format("woff2")}@font-face{font-family:"Nunito Sans";font-weight:200 1000;font-display:swap;src:url(media/fonts/nunito-sans.woff2) format("woff2")}</style>
 <style>
-:root{color-scheme:dark;--on:#0d0d0d;--adim:#5a2c08;--bg:#0d0d0d;--ink:#b7ab98;--dim:#3a3631;--acc:#ff6a00;--line:#232220;--disp:"League Spartan","Avant Garde","Century Gothic",sans-serif;--sans:"Nunito Sans",system-ui,sans-serif;--pad:clamp(20px,8vw,150px)}
-:root[data-mode=light]{color-scheme:light;--adim:#f7c08f;--bg:#f2ebde;--ink:#211c17;--dim:#cbbfad;--acc:#f55d00;--line:#dbd0be}
+:root{color-scheme:dark;--on:#0d0d0d;--adim:#5a2a20;--bg:#0d0d0d;--ink:#b7ab98;--dim:#3a3631;--ball:radial-gradient(circle at 35% 29%,#f9795a,#eb5939 48%,#cb4022);--acc:#eb5939;--line:#232220;--disp:"League Spartan","Avant Garde","Century Gothic",sans-serif;--sans:"Nunito Sans",system-ui,sans-serif;--pad:clamp(20px,8vw,150px)}
+:root[data-mode=light]{color-scheme:light;--adim:#efb7a6;--bg:#f2ebde;--ink:#211c17;--dim:#cbbfad;--ball:radial-gradient(circle at 35% 29%,#f67050,#e8502f 48%,#c73a1b);--acc:#e8502f;--line:#dbd0be}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow-x:clip}
@@ -72,7 +72,7 @@ nav a.act{opacity:1}
 #sound b{opacity:.35}#sound b.on{opacity:1}
 
 /* ---------- cursor & reveal ---------- */
-#cur{position:fixed;left:0;top:0;width:400px;height:400px;margin:-200px 0 0 -200px;border-radius:50%;background:var(--acc);z-index:50;pointer-events:none;will-change:transform;transform:translate3d(-500px,-500px,0) scale(.03);backface-visibility:hidden}
+#cur{position:fixed;left:0;top:0;width:400px;height:400px;margin:-200px 0 0 -200px;border-radius:50%;background:var(--ball);z-index:50;pointer-events:none;will-change:transform;transform:translate3d(-500px,-500px,0) scale(.03);backface-visibility:hidden}
 .rv{position:relative}
 .alt{position:absolute;inset:0;z-index:60;color:var(--on);pointer-events:none;clip-path:circle(0 at 0 0)}
 .alt strong{color:var(--on)}
@@ -1036,7 +1036,7 @@ addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(onScroll)},{p
 const root=document.documentElement,tb=$('#theme');let gc1,gc2,gDot,gSea,gRing,swapping=false;
 /* colors the scripts paint with: page, globe light, globe dark, land, sea, ring. A theme block can replace them with --pal-dark and --pal-light */
 const pal=(n,d)=>(getComputedStyle(root).getPropertyValue(n).trim()||d).split(',').map(c=>c.trim());
-const DARK=pal('--pal-dark','#0d0d0d,#2a2724,#0d0d0d,#b7ab98,#6b645b,#ff6a0080'),LIGHT=pal('--pal-light','#f2ebde,#fffaf0,#ddd1bd,#211c17,#8d8272,#f55d0080');
+const DARK=pal('--pal-dark','#0d0d0d,#2a2724,#0d0d0d,#b7ab98,#6b645b,#eb593980'),LIGHT=pal('--pal-light','#f2ebde,#fffaf0,#ddd1bd,#211c17,#8d8272,#eb593980');
 const isLight=()=>root.dataset.mode==='light';
 const globeColors=l=>{[,gc1,gc2,gDot,gSea,gRing]=l?LIGHT:DARK};
 const syncTheme=()=>{const l=isLight();tb.setAttribute('aria-label',l?'Switch to dark theme':'Switch to light theme');$('meta[name=theme-color]').content=(l?LIGHT:DARK)[0];globeColors(l)};
