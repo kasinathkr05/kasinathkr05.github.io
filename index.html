@@ -468,19 +468,11 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
 @media(max-width:720px) and (max-height:590px){#hero{padding-top:calc(var(--sh,1svh)*13.5)}#hero h1{font-size:min(16.4vw,calc(var(--sh,1svh)*9.5))}#hero .photo{height:calc(var(--sh,1svh)*56)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.ch{transform:none;opacity:1}.logos li{opacity:1;transform:none}html{scroll-behavior:auto}}
 </style>
-<style id="theme-green">
-/* Dark green + white theme (trial, 2026-12-24). It only overrides colors:
-   delete this whole style block and the original black, cream and orange theme is back. */
-:root{--on:#0b2e21;--adim:#5d8170;--bg:#0b2e21;--ink:#c6d9cf;--dim:#2f5b48;--acc:#fff;--line:#1c4836;
-  --pal-dark:#0b2e21,#1d5540,#0b2e21,#e3efe8,#6f9483,#ffffff80;--pal-light:#ffffff,#ffffff,#d3e3da,#0e4a34,#7f9f90,#0e5a3e80}
-:root[data-mode=light]{--on:#fff;--adim:#9dc3b1;--bg:#fff;--ink:#12382a;--dim:#c0d2c8;--acc:#0e5a3e;--line:#d9e6df}
-.site .wb,.site .vp{background:#123d2c}.site .wb{color:#c6d9cf}.site .wb i{background:#4b7563}
-.igp{border-color:#061c13}
-@media(max-width:720px){
-  :root{--dock:#14402fe0}
-  :root[data-mode=light]{--dock:#ffffffe6;--dockline:#12382a24}
-}
-@media(max-aspect-ratio:1/1){#start{background:var(--on);color:var(--acc)}}
+<style id="theme-purple">
+/* Ash + purple theme (trial, 2026-12-24): the original black and ash colors, with purple in place of orange.
+   Delete this whole style block and the original orange is back. */
+:root{--adim:#3f2b60;--acc:#9d6bea;--pal-dark:#0d0d0d,#2a2724,#0d0d0d,#b7ab98,#6b645b,#9d6bea80;--pal-light:#f2ebde,#fffaf0,#ddd1bd,#211c17,#8d8272,#6a35b580}
+:root[data-mode=light]{--on:#f2ebde;--adim:#c9b3dc;--acc:#6a35b5}
 </style>
 </head>
 <body class="lock">
