@@ -356,6 +356,7 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
   .row .bd{grid-template-columns:minmax(0,.72fr) minmax(0,1fr);gap:14px}
   .row .bd p{font-size:13px;line-height:1.38;max-width:none}
   .row .bd h2,#services .row .bd h2{font-size:5.6vw;line-height:.95;padding:.1em 0 0}
+  #services .row.long .bd h2{font-size:4.9vw}
   .row.open>h2{padding-bottom:.02em}
   #services .row{min-height:128px;display:flex;align-items:center}
   #services .row>h2,#services .row.open>h2{padding:.1em 0 0}
@@ -787,6 +788,7 @@ const services=[
  ['Digital Marketing','For brands: strategy, content, social media and growth, all handled in one place.'],
  ['Website Development','Full-stack websites: UI/UX design, front end, back end and SEO, with clean screens people understand at first look.'],
  ['App Development','Complete applications, from the idea and the interface to a working app.'],
+ ['Entrepreneur','Started my first startup, Coxdo Private Limited, and later closed it. Now I am working on a much bigger project. Not revealed yet.'],
  ['Cyber Security','Currently studying. I am learning how to keep websites, apps and data safe.']
 ];
 const history=[
@@ -886,7 +888,7 @@ const clients=[
 ];
 
 /* ---- render ---- */
-const rowHTML=([t,d])=>`<div class="row" tabindex="0"><h2 class="disp">${esc(t)}</h2><div class="bd"><h2 class="disp" aria-hidden="true">${esc(t)}</h2><p>${esc(d)}</p></div></div>`;
+const rowHTML=([t,d])=>`<div class="row${/\S{12}/.test(t)?' long':''}" tabindex="0"><h2 class="disp">${esc(t)}</h2><div class="bd"><h2 class="disp" aria-hidden="true">${esc(t)}</h2><p>${esc(d)}</p></div></div>`;
 $('#services').innerHTML=services.map(rowHTML).join('');
 $('#worklist').insertAdjacentHTML('beforeend',work.map(rowHTML).join(''));
 $('#history').innerHTML=history.map(([y,t,c,a])=>`<div class="item rv"><div class="yr">${esc(y)}</div><div><p class="t">${esc(t)}</p><p class="c">${esc(c)}</p></div><div class="alt" aria-hidden="true"><div class="yr">${esc(y)}</div><div><p class="t">${esc(a)}</p><p class="c">${esc(c)}</p></div></div></div>`).join('');
