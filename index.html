@@ -18,13 +18,35 @@
 <meta name="theme-color" content="#0d0d0d">
 <link rel="preload" href="media/fonts/league-spartan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="media/fonts/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script id="tier">
+/* which device is this? weak devices get html.lite (same page, lighter effects), TVs also get html.tv, very wide screens html.wide.
+   Try them with ?view=lite, ?view=tv or ?view=full */
+{const r=document.documentElement,n=navigator,q=(/[?&]view=(full|lite|tv)/.exec(location.search)||[])[1],c=r.classList;
+let saved=false;try{saved=Date.now()-localStorage.getItem('lite')<6048e5}catch(e){}
+const tv=q==='tv'||!q&&/smart-?tv|smarttv|\btv\b|tizen(?!.*mobile)|web0s|webos|netcast|hbbtv|bravia|googletv|crkey|\baft[a-z]|vidaa|viera|roku|playstation|xbox/i.test(n.userAgent);
+const weak=n.deviceMemory<=2||n.deviceMemory<=4&&n.hardwareConcurrency<=4||n.hardwareConcurrency<=2||!!(n.connection&&n.connection.saveData);
+if(tv)c.add('tv');if(tv||q==='lite'||!q&&(saved||weak))c.add('lite');
+const wide=()=>{const w=innerWidth;c.toggle('wide',tv?w>720:w>=2200);r.style.setProperty('--n',(w/1920).toFixed(4))};wide();addEventListener('resize',wide);
+const goLite=()=>{if(q||c.contains('lite'))return;c.add('lite');try{localStorage.setItem('lite',Date.now())}catch(e){}dispatchEvent(new Event('lite'))};
+if(!c.contains('lite')&&!q){
+ /* the real test is how the page moves: if many frames come late while scrolling, twice in a row, go lighter */
+ let on=false,stop=0,last=0,all=0,late=0,bad=0;
+ const run=t=>{const d=t-last;if(last&&d<500){all++;if(d>42)late++}last=t;
+  if(all>=60){bad=late/all>.25?bad+1:0;all=late=0;if(bad>1){on=false;goLite();return}}
+  if(t<stop)requestAnimationFrame(run);else on=false};
+ addEventListener('scroll',()=>{if(document.hidden||performance.now()<4000||c.contains('lite'))return;stop=performance.now()+160;if(!on){on=true;last=0;requestAnimationFrame(run)}},{passive:true});
+ /* a computer that draws without its graphics chip */
+ if(matchMedia('(hover:hover)').matches)addEventListener('load',()=>setTimeout(()=>{try{
+  const gl=o=>document.createElement('canvas').getContext('webgl',o),a=gl({failIfMajorPerformanceCaveat:true}),b=a||gl();
+  if(b){const x=b.getExtension('WEBGL_lose_context');if(x)x.loseContext()}if(b&&!a)goLite()}catch(e){}},900))}}
+</script>
 <style id="fonts">@font-face{font-family:"League Spartan";font-weight:200 1000;font-display:swap;src:url(media/fonts/league-spartan.woff2) format("woff2")}@font-face{font-family:"Nunito Sans";font-weight:200 1000;font-display:swap;src:url(media/fonts/nunito-sans.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:dark;--on:#0d0d0d;--adim:#5a2a20;--bg:#0d0d0d;--ink:#b7ab98;--dim:#3a3631;--ball:radial-gradient(circle at 35% 29%,#f9795a,#eb5939 48%,#cb4022);--acc:#eb5939;--line:#232220;--disp:"League Spartan","Avant Garde","Century Gothic",sans-serif;--sans:"Nunito Sans",system-ui,sans-serif;--pad:clamp(20px,8vw,150px)}
 :root[data-mode=light]{color-scheme:light;--adim:#efb7a6;--bg:#f2ebde;--ink:#211c17;--dim:#cbbfad;--ball:radial-gradient(circle at 35% 29%,#f67050,#e8502f 48%,#c73a1b);--acc:#e8502f;--line:#dbd0be}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow-x:hidden;overflow-x:clip}
 body.lock{overflow:hidden}
 a{color:inherit;text-decoration:none}
 h1,h2,h3,p{margin:0}
@@ -35,29 +57,29 @@ h1,h2,h3,p{margin:0}
 section{position:relative;padding:0 var(--pad)}
 
 /* ---------- opening: a line opens into a wide frame, then the photo glides into the front page ---------- */
-#loader{--bh:58svh;--ph:min(75svh,60vw);--fly:cubic-bezier(.72,0,.16,1);--out:cubic-bezier(.16,1,.3,1);position:fixed;inset:0;z-index:200;overflow:hidden;background:var(--bg)}
+#loader{--bh:calc(var(--u)*58);--ph:min(calc(var(--u)*75),60vw);--fly:cubic-bezier(.72,0,.16,1);--out:cubic-bezier(.16,1,.3,1);position:fixed;top:0;right:0;bottom:0;left:0;z-index:200;overflow:hidden;background:var(--bg)}
 #loader.gone{opacity:0;visibility:hidden;transition:opacity .5s ease,visibility .5s}
 #loader.clear{background:none}
-.obar{position:absolute;left:0;right:0;top:calc(47svh - var(--bh)/2);height:var(--bh);background:var(--acc);transform:scaleY(.005);will-change:transform}
-.wipe{position:absolute;inset:0;transform:scaleX(0);transform-origin:0 50%;transition:transform .5s ease-out;will-change:transform}
-.nm{position:absolute;left:0;right:0;top:calc(47svh - var(--bh)/2);height:var(--bh);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:calc(var(--ph)*.66);align-items:center;overflow:hidden;font-size:min(14.6vw,46svh,calc((100vw - var(--ph)*.66)*.203));line-height:1;color:var(--bg);white-space:nowrap}
+.obar{position:absolute;left:0;right:0;top:calc(calc(var(--u)*47) - var(--bh)/2);height:var(--bh);background:var(--acc);transform:scaleY(.005);will-change:transform}
+.wipe{position:absolute;top:0;right:0;bottom:0;left:0;transform:scaleX(0);transform-origin:0 50%;transition:transform .5s ease-out;will-change:transform}
+.nm{position:absolute;left:0;right:0;top:calc(calc(var(--u)*47) - var(--bh)/2);height:var(--bh);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:calc(var(--ph)*.66);align-items:center;overflow:hidden;font-size:min(14.6vw,calc(var(--u)*46),calc((100vw - var(--ph)*.66)*.203));line-height:1;color:var(--bg);white-space:nowrap}
 .nm span{display:block;padding-top:.1em;opacity:0;will-change:transform}
 .nm span:first-child{text-align:right;margin-right:.067em;transform:translateX(38%)}
 .nm span:last-child{margin-left:-.067em;transform:translateX(-38%)}
-.me{position:absolute;left:50%;bottom:calc(53svh - var(--bh)/2);height:var(--ph);aspect-ratio:1791/1923;margin-left:calc(var(--ph)*-.4657);clip-path:inset(-60vh -60vw 0)}
+.me{position:absolute;left:50%;bottom:calc(calc(var(--u)*53) - var(--bh)/2);height:var(--ph);aspect-ratio:1791/1923;margin-left:calc(var(--ph)*-.4657);clip-path:inset(-60vh -60vw 0)}
 .me.free{clip-path:none}
 .me img{display:block;width:100%;height:100%;transform:translateY(101%);will-change:transform;filter:brightness(.96)}
-#start{position:absolute;left:50%;bottom:calc((53svh - var(--bh)/2)/2);translate:-50% 50%;border:0;border-radius:60px;padding:18px 48px 14px;background:var(--ink);color:var(--bg);font:700 21px/1 var(--disp);letter-spacing:-.02em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s,background .25s,color .25s}
+#start{position:absolute;left:50%;bottom:calc((calc(var(--u)*53) - var(--bh)/2)/2);translate:-50% 50%;border:0;border-radius:60px;padding:18px 48px 14px;background:var(--ink);color:var(--bg);font:700 21px/1 var(--disp);letter-spacing:-.02em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s,background .25s,color .25s}
 #start.on{opacity:1;pointer-events:auto}
 #start.on:hover{background:var(--acc);color:var(--on)}
 #loader.open .obar{transform:none;transition:transform 1.15s var(--fly)}
 #loader.open .me img{transform:none;transition:transform 1.35s var(--out) .45s}
 #loader.open .nm span{transform:none;opacity:1;transition:transform 1.3s var(--out) .8s,opacity .4s ease .8s}
 @media(prefers-reduced-motion:reduce){#loader *{transition-duration:.01s!important;transition-delay:0s!important}}
-@media(max-aspect-ratio:1/1){#loader{--bh:min(66svh,150vw);--ph:min(52svh,116vw)}.nm{column-gap:0;align-items:start;font-size:21.6vw;padding-top:3svh;grid-template-columns:auto auto;justify-content:center}}
+@media(max-aspect-ratio:1/1){#loader{--bh:min(calc(var(--u)*66),150vw);--ph:min(calc(var(--u)*52),116vw)}.nm{column-gap:0;align-items:start;font-size:21.6vw;padding-top:calc(var(--u)*3);grid-template-columns:auto auto;justify-content:center}}
 
 /* ---------- fixed chrome ---------- */
-header{position:fixed;inset:0 0 auto;z-index:70;display:flex;justify-content:space-between;align-items:flex-start;padding:28px clamp(16px,3.5vw,56px);pointer-events:none}
+header{position:fixed;top:0;right:0;bottom:auto;left:0;z-index:70;display:flex;justify-content:space-between;align-items:flex-start;padding:28px clamp(16px,3.5vw,56px);pointer-events:none}
 header>*{pointer-events:auto}
 nav{margin-left:auto}
 nav ul{list-style:none;margin:0;padding:0;text-align:right}
@@ -76,13 +98,13 @@ nav a.act{opacity:1}
 /* ---------- cursor & reveal ---------- */
 #cur{position:fixed;left:0;top:0;width:400px;height:400px;margin:-200px 0 0 -200px;border-radius:50%;background:var(--ball);z-index:50;pointer-events:none;will-change:transform;transform:translate3d(-500px,-500px,0) scale(.03);backface-visibility:hidden}
 .rv{position:relative}
-.alt{position:absolute;inset:0;z-index:60;color:var(--on);pointer-events:none;clip-path:circle(0 at 0 0)}
+.alt{position:absolute;top:0;right:0;bottom:0;left:0;z-index:60;color:var(--on);pointer-events:none;clip-path:circle(0 at 0 0)}
 .alt strong{color:var(--on)}
 @media (hover:none){#cur{opacity:0}#cur.tap{opacity:1}}
 
 /* ---------- hero ---------- */
-#hero{min-height:100svh;display:grid;place-items:center start;text-align:left;overflow:hidden;padding-top:90px;padding-bottom:40px}
-#hero .photo{position:absolute;right:clamp(0px,4vw,80px);bottom:0;height:min(94svh,940px);aspect-ratio:1791/1923;opacity:0;transform:translateX(40px);transition:opacity 1.4s ease .3s,transform 1.6s cubic-bezier(.2,.8,.2,1) .3s;pointer-events:none;-webkit-mask-image:linear-gradient(0deg,transparent,#000 18%);mask-image:linear-gradient(0deg,transparent,#000 18%)}
+#hero{min-height:calc(var(--u)*100);display:grid;place-items:center start;text-align:left;overflow:hidden;padding-top:90px;padding-bottom:40px}
+#hero .photo{position:absolute;right:clamp(0px,4vw,80px);bottom:0;height:min(calc(var(--u)*94),940px);aspect-ratio:1791/1923;opacity:0;transform:translateX(40px);transition:opacity 1.4s ease .3s,transform 1.6s cubic-bezier(.2,.8,.2,1) .3s;pointer-events:none;-webkit-mask-image:linear-gradient(0deg,transparent,#000 18%);mask-image:linear-gradient(0deg,transparent,#000 18%)}
 #hero .photo img{display:block;width:100%;height:100%;object-fit:contain;filter:brightness(.92)}
 .roles{margin-top:26px;font:700 clamp(14px,1.25vw,18px)/1.45 var(--sans);opacity:0;transition:opacity 1s ease 1.1s}
 body.go .roles{opacity:.85}
@@ -106,7 +128,7 @@ body.go .ch{transform:none;opacity:1}
 .rows{border-top:1px solid var(--line);margin:0 calc(var(--pad)*-1)}
 .row{position:relative;border-bottom:1px solid var(--line);padding:0 var(--pad);cursor:pointer;outline:0}
 .row h2{font-size:clamp(48px,8vw,118px);padding:.12em 0 .02em;white-space:nowrap;transition:color .5s}
-.row .bd{position:absolute;inset:-1px 0;z-index:2;background:var(--acc);color:var(--on);display:grid;grid-template-columns:minmax(min-content,1fr) minmax(0,.6fr);gap:24px;align-items:center;padding:0 var(--pad);clip-path:inset(50% 0 50% 0);transition:clip-path .6s cubic-bezier(.76,0,.24,1)}
+.row .bd{position:absolute;top:-1px;right:0;bottom:-1px;left:0;z-index:2;background:var(--acc);color:var(--on);display:grid;grid-template-columns:minmax(min-content,1fr) minmax(0,.6fr);gap:24px;align-items:center;padding:0 var(--pad);clip-path:inset(50% 0 50% 0);transition:clip-path .6s cubic-bezier(.76,0,.24,1)}
 .row .bd h2{color:var(--on)}
 @media (min-width:721px){#services .row h2{font-size:min(6.2vw,108px);padding:.24em 0 .14em}#services .row .bd{grid-template-columns:minmax(0,1fr) minmax(0,19vw)}#services .row .bd p{font-size:clamp(11px,.97vw,14px)}}
 @media (min-width:721px){#worklist .row.name h2{font-size:min(5.6vw,96px);padding:.38em 0 .28em}}
@@ -120,7 +142,7 @@ body.go .ch{transform:none;opacity:1}
 /* ---------- experience ---------- */
 #exp{padding-top:0;padding-bottom:0}
 .band{position:relative;margin:clamp(110px,18vh,200px) calc(var(--pad)*-1) 0;padding:clamp(120px,22vh,260px) var(--pad);overflow:hidden}
-.band .bgimg{position:absolute;inset:-10% -5% -10% 35%;background:url(me.webp) center/contain no-repeat;filter:brightness(.6);opacity:.85;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);mask-image:linear-gradient(90deg,transparent,#000 55%)}
+.band .bgimg{position:absolute;top:-10%;right:-5%;bottom:-10%;left:35%;background:url(me.webp) center/contain no-repeat;filter:brightness(.6);opacity:.85;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);mask-image:linear-gradient(90deg,transparent,#000 55%)}
 .tl{margin:0 calc(var(--pad)*-1)}
 .tl .item{display:grid;grid-template-columns:minmax(90px,.32fr) 1fr;gap:20px;align-items:baseline;border-top:1px solid var(--line);padding:30px var(--pad)}
 .tl .item:last-child{border-bottom:1px solid var(--line)}
@@ -233,7 +255,7 @@ body.go .ch{transform:none;opacity:1}
 .pan[hidden]{display:none}.pan::-webkit-scrollbar{display:none}.pan.drag{cursor:grabbing;user-select:none}.pan:focus-visible{box-shadow:inset 0 0 0 2px var(--acc)}
 .world{--k:1;width:calc(var(--w)*var(--k));height:calc(var(--h)*var(--k));margin:0 auto}
 .world>div{position:relative;width:var(--w);height:var(--h);transform:scale(var(--k));transform-origin:0 0}
-.world svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.world svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;overflow:visible}
 .world .wire{fill:none;stroke:#b4bfba;stroke-width:2}.world .tip{fill:none;stroke:#8d9b95;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .iph{position:absolute;top:56px;width:286px;margin:0}
 .iph .body{position:relative;display:block;padding:9px;border-radius:50px;background:#0c0d0e;box-shadow:inset 0 0 0 1.5px #55595c,inset 0 0 0 3px #1d1f21,0 2px 4px #14181b1f,0 34px 60px -18px #14181b59}
@@ -273,7 +295,7 @@ body.go .ch{transform:none;opacity:1}
 .say{display:grid;grid-template-columns:clamp(210px,23vw,360px) minmax(0,1fr);grid-template-rows:1fr auto;column-gap:clamp(36px,6vw,110px);margin:clamp(28px,4vw,56px) 0 0}
 .say+.say{margin-top:clamp(72px,9vw,140px)}
 .say .ph{grid-row:1/3;position:relative;display:block;aspect-ratio:4/5;overflow:hidden;border-radius:20px;background:var(--line)}
-.say .ph img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.say .ph img{position:absolute;top:0;right:0;bottom:0;left:0;display:block;width:100%;height:100%;object-fit:cover}
 .say .c{opacity:0;transition:opacity .7s ease}
 .say blockquote{margin:0;align-self:center}
 .say .qm{display:block;height:.42em;font:700 clamp(90px,9vw,150px)/.9 var(--disp);color:var(--acc);margin-left:-.05em}
@@ -346,10 +368,10 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
   #social{display:none}
   header{padding:20px}
   .band .bgimg{background-image:url(me-900.webp)}
-  .band .bgimg{inset:auto -30% -5% 10%;height:80%}
+  .band .bgimg{top:auto;right:-30%;bottom:-5%;left:10%;height:80%}
   .band .bgimg{-webkit-mask-image:linear-gradient(0deg,transparent 15%,#000 70%);mask-image:linear-gradient(0deg,transparent 15%,#000 70%)}
   #hero{place-items:start;padding-top:120px}
-  #hero .photo{right:-22vw;height:62svh}
+  #hero .photo{right:-22vw;height:calc(var(--u)*62)}
   .roles{margin-top:18px;max-width:108px;font-size:12.5px}
   .roles br{display:none}
   .row h2{font-size:12.5vw}
@@ -381,7 +403,7 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
   .block{padding-top:104px}
 
   /* bottom bar, in reach of the thumb */
-  header{inset:auto 82px var(--db) 16px;padding:0;height:54px;border-radius:27px;background:var(--dock);box-shadow:inset 0 0 0 1px var(--dockline),0 10px 30px #0005;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+  header{top:auto;right:82px;bottom:var(--db);left:16px;padding:0;height:54px;border-radius:27px;background:var(--dock);box-shadow:inset 0 0 0 1px var(--dockline),0 10px 30px #0005;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
   nav{margin:0;width:100%}
   nav ul{display:flex;height:54px;padding:5px;text-align:center}
   nav li{flex:1}
@@ -400,8 +422,8 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
   /* opening + front page */
   .nm{font-size:19.6vw}
   #hero{padding-top:112px}
-  #hero h1{font-size:min(16.4vw,10.4svh)}
-  #hero .photo{right:-20vw;height:min(62svh,142vw)}
+  #hero h1{font-size:min(16.4vw,calc(var(--u)*10.4))}
+  #hero .photo{right:-20vw;height:min(calc(var(--u)*62),142vw)}
   .roles{max-width:104px;font-size:12.5px}
 
   /* rows: the band opens by itself as a row reaches the middle of the screen */
@@ -450,7 +472,7 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
 
   /* experience */
   .band{margin-top:56px;padding:44px var(--pad) calc(88vw + 22px)}
-  .band .bgimg{inset:auto -12% 0 12%;height:88vw;opacity:1;filter:brightness(.85)}
+  .band .bgimg{top:auto;right:-12%;bottom:0;left:12%;height:88vw;opacity:1;filter:brightness(.85)}
   [data-mode=light] .band .bgimg{filter:none;opacity:.6}
   .tl .item,.tl .item .alt{grid-template-columns:76px 1fr;gap:16px;padding-top:24px;padding-bottom:24px}
   .tl .yr{font-size:18px}.tl .c{font-size:14px;line-height:1.45}
@@ -476,11 +498,11 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
 @media(max-width:380px){.igh img{width:46px;height:46px}.igh{gap:9px;padding:14px 10px}.igh .n{font-size:11.5px}.igh .n b+b,.igh .n b:last-child{margin-left:7px}nav a{font-size:11px;letter-spacing:.02em}}
 @keyframes eq{to{transform:scaleY(1)}}
 /* phones held sideways */
-@media(max-height:500px) and (hover:none) and (min-width:721px){#hero{padding-top:56px;padding-bottom:24px}#hero h1{font-size:min(8.6vw,15svh)}#hero h6{margin-bottom:10px}.roles{margin-top:12px}#start{padding:13px 36px 10px}}
+@media(max-height:500px) and (hover:none) and (min-width:721px){#hero{padding-top:56px;padding-bottom:24px}#hero h1{font-size:min(8.6vw,calc(var(--u)*15))}#hero h6{margin-bottom:10px}.roles{margin-top:12px}#start{padding:13px 36px 10px}}
 
 /* opening on phones: the whole screen fills with orange, the name in two giant lines, the photo in front of it */
 @media(max-aspect-ratio:1/1){
-  #loader{--w:min(88vw,53svh);--nt:max(4svh,calc(env(safe-area-inset-top,0px) + 14px));--ph:min(calc((100svh - var(--nt) - var(--w)*.64)/.92),176vw)}
+  #loader{--w:min(88vw,calc(var(--u)*53));--nt:max(calc(var(--u)*4),calc(env(safe-area-inset-top,0px) + 14px));--ph:min(calc((calc(var(--u)*100) - var(--nt) - var(--w)*.64)/.92),176vw)}
   .obar{top:0;height:100%}
   .nm{top:var(--nt);height:auto;display:block;padding:0;line-height:.8;overflow:visible;text-align:center}
   .nm span:nth-child(n){padding-top:.08em;margin:0 -.045em 0 0}
@@ -511,22 +533,22 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
 @media(max-width:720px){
   :root{--dock:#1c1a18f7}:root[data-mode=light]{--dock:#fffaf0fa}
   header,#sound{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--dockline),0 6px 18px #0004}
-  #hero{min-height:calc(var(--sh,1svh)*100)}
-  #hero h1{font-size:min(16.4vw,calc(var(--sh,1svh)*10.4))}
-  #hero{padding-top:min(112px,calc(var(--sh,1svh)*15))}
-  #hero .photo{height:min(calc(var(--sh,1svh)*57),132vw);right:-20vw}
-  .roles{max-width:none;margin-top:min(24px,calc(var(--sh,1svh)*2.8));font:700 min(4.15vw,calc(var(--sh,1svh)*2.6))/1.42 var(--disp);letter-spacing:-.005em}
+  #hero{min-height:calc(var(--sh,calc(var(--u)*1))*100)}
+  #hero h1{font-size:min(16.4vw,calc(var(--sh,calc(var(--u)*1))*10.4))}
+  #hero{padding-top:min(112px,calc(var(--sh,calc(var(--u)*1))*15))}
+  #hero .photo{height:min(calc(var(--sh,calc(var(--u)*1))*57),132vw);right:-20vw}
+  .roles{max-width:none;margin-top:min(24px,calc(var(--sh,calc(var(--u)*1))*2.8));font:700 min(4.15vw,calc(var(--sh,calc(var(--u)*1))*2.6))/1.42 var(--disp);letter-spacing:-.005em}
   .roles .rs{display:none}.roles .rl{display:block}.roles .rl i{display:block;font-style:normal}
   #hero .photo img,.me img{filter:none}
   .band .bgimg{filter:none;opacity:.85}
   .phone,.sheet,.site .win{box-shadow:0 12px 28px #0006,0 0 0 1px var(--line)}
   .smg{overflow-y:hidden}
 }
-@media(max-width:720px) and (max-height:590px){#hero{padding-top:calc(var(--sh,1svh)*13.5)}#hero h1{font-size:min(16.4vw,calc(var(--sh,1svh)*9.5))}#hero .photo{height:calc(var(--sh,1svh)*56)}}
+@media(max-width:720px) and (max-height:590px){#hero{padding-top:calc(var(--sh,calc(var(--u)*1))*13.5)}#hero h1{font-size:min(16.4vw,calc(var(--sh,calc(var(--u)*1))*9.5))}#hero .photo{height:calc(var(--sh,calc(var(--u)*1))*56)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.ch{transform:none;opacity:1}.logos li{opacity:1;transform:none}html{scroll-behavior:auto}}
 /* ---------- phone menu: the highlight slides to the tapped name inside the bar; a short curtain hides the long way ---------- */
-.pill,.hint{display:none}
-#veil{position:fixed;inset:0;z-index:65;background:var(--bg);opacity:0;visibility:hidden;pointer-events:none}
+.pill,.rv>.hint{display:none}
+#veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:65;background:var(--bg);opacity:0;visibility:hidden;pointer-events:none}
 section:focus{outline:0}
 @media(max-width:720px){
   nav{position:relative}
@@ -540,19 +562,119 @@ section:focus{outline:0}
 }
 /* a small ball marks every text that hides another one */
 @media(hover:none){
-  .hint{display:flex;align-items:center;justify-content:flex-end;position:absolute;z-index:3;right:-10px;bottom:100%;height:44px;padding:0 10px;margin-bottom:-2px;font:700 11px/1 var(--sans);letter-spacing:.04em;color:var(--ink);opacity:0;transform:scale(.2);transform-origin:calc(100% - 18px) 50%;transition:opacity .25s,transform .55s cubic-bezier(.3,1.7,.5,1)}
-  .hint.on{opacity:1;transform:none}
-  .hint b{position:relative;width:16px;height:16px;margin-left:10px;border-radius:50%;background:var(--ball)}
-  .hint b::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--acc);opacity:0}
-  .hint.on b::after{animation:hint 1.9s ease-out .5s 4}
-  .hint span{opacity:.8}
-  .knows .hint span{display:none}
-  #hero .hint{bottom:auto;top:-18px}
-  .item .hint{right:calc(var(--pad) - 10px)}
+  .rv>.hint{display:flex;align-items:center;justify-content:flex-end;position:absolute;z-index:3;right:-10px;bottom:100%;height:44px;padding:0 10px;margin-bottom:-2px;font:700 11px/1 var(--sans);letter-spacing:.04em;color:var(--ink);opacity:0;transform:scale(.2);transform-origin:calc(100% - 18px) 50%;transition:opacity .25s,transform .55s cubic-bezier(.3,1.7,.5,1)}
+  .rv>.hint.on{opacity:1;transform:none}
+  .rv>.hint b{position:relative;width:16px;height:16px;margin-left:10px;border-radius:50%;background:var(--ball)}
+  .rv>.hint b::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;border:2px solid var(--acc);opacity:0}
+  .rv>.hint.on b::after{animation:hint 1.9s ease-out .5s 4}
+  .rv>.hint span{opacity:.8}
+  .knows .rv>.hint span{display:none}
+  #hero .rv>.hint{bottom:auto;top:-18px}
+  .item.rv>.hint{right:calc(var(--pad) - 10px)}
 }
 @keyframes hint{0%{opacity:.9;transform:none}70%,100%{opacity:0;transform:scale(3)}}
-.lite .pill,.lite nav a,.lite nav a span,.lite .hint{transition:none}
-.lite .hint.on b::after{animation:none}
+.lite .pill,.lite nav a,.lite nav a span,.lite .rv>.hint{transition:none}
+.lite .rv>.hint.on b::after{animation:none}
+</style>
+<style id="every-device">
+:root{--u:1vh}@supports(height:1svh){:root{--u:1svh}}
+/* ---------- every size ---------- */
+/* the sideways word sits on a span, because older browsers can not turn the text of a button */
+#sound{writing-mode:horizontal-tb;transform:none}#sound .vw{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg)}
+@media(max-width:720px){#sound .vw{display:none}}
+/* short laptop screens: the whole front page fits */
+@media(min-width:721px) and (min-height:501px) and (max-height:800px){#hero h1{font-size:min(8.6vw,calc((100vh - 235px)/4.45))}}
+/* phones held sideways: nothing under the round button, clear of the camera notch */
+@media(max-height:500px) and (hover:none) and (min-width:560px){:root{--pad:calc(66px + env(safe-area-inset-left,0px))}#theme{left:calc(12px + env(safe-area-inset-left,0px));top:14px;width:42px;height:42px}#social{left:calc(24px + env(safe-area-inset-left,0px));gap:18px;bottom:20px}#hero{padding-top:34px}#hero h1{font-size:min(8.6vw,13.5vh)}#hero h6{margin-bottom:8px}.roles{margin-top:8px}}
+/* very small phones */
+@media(max-width:340px){.igh .n{white-space:normal}.igh .n b+b,.igh .n b:last-child{margin-left:5px}nav a{font-size:10px;letter-spacing:0}.links a{font-size:26px}}
+/* a rule with :focus-visible is skipped as a whole by older browsers, so opening is repeated here */
+.row.open .bd{clip-path:inset(0)}.row.open .bd p{opacity:1;transform:none}
+@media(hover:none){.row.open .bd{clip-path:none;transform:none}.row.open .bd h2{opacity:1}}
+
+/* ---------- html.lite: weak phones, weak computers and TVs. Same look, only cheap drawing: opacity and transform ---------- */
+.lite *,.lite *:before,.lite *:after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.lite .me img,.lite #hero .photo img,.lite .band .bgimg{filter:none}
+.lite #hero .photo{-webkit-mask-image:none;mask-image:none}
+.lite #hero .photo:after{content:"";position:absolute;left:0;right:0;bottom:0;height:18%;background:linear-gradient(0deg,var(--bg),transparent)}
+.lite .band .bgimg{background-image:url(me-900.webp);-webkit-mask-image:none;mask-image:none;opacity:.5}
+.lite .band .bgimg:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(90deg,var(--bg),transparent 55%)}
+@media(max-width:720px){.lite .band .bgimg{opacity:.8}.lite .band .bgimg:after{background:linear-gradient(0deg,var(--bg) 4%,transparent 45%)}}
+.lite .fill .base .ln{--p:100%;opacity:.24;transition:opacity .5s ease-out}.lite .fill .base .ln.lit{opacity:1}
+.lite .row .bd{clip-path:none;transform:scaleY(0);transition:transform .32s cubic-bezier(.3,.7,.1,1)}
+.lite .row .bd h2{opacity:0;transition:opacity .2s}
+.lite .row.open .bd,.lite .row:focus .bd{clip-path:none;transform:none}
+.lite .row.open .bd h2,.lite .row:focus .bd h2,.lite .row:focus .bd p{opacity:1;transform:none}
+@media(hover:hover){.lite .row:hover .bd{clip-path:none;transform:none}.lite .row:hover .bd h2{opacity:1}}
+.lite .logos li{opacity:1;transform:none;transition:none}
+.lite .phone,.lite .sheet,.lite .site .win,.lite .igp,.lite .board{box-shadow:0 0 0 1px var(--line)}
+.lite .phone{transform:none;transition:opacity .5s}
+.lite .iph .body{box-shadow:inset 0 0 0 1.5px #6b6662}.lite .oth img{box-shadow:0 0 0 3px #050505,0 0 0 4.2px #6b6662}.lite .obx.m{box-shadow:none}
+.lite .olv .ow.go{animation:none}.lite .site .vp img{animation:none;will-change:auto}
+.lite header,.lite #sound{box-shadow:inset 0 0 0 1px var(--dockline,transparent)}
+.lite .eq i{animation:none;transform:scaleY(.6)}
+#dim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;opacity:0;pointer-events:none;transition:opacity .22s linear}
+
+/* the website pictures slide with transform, not with layout */
+@supports(width:1cqh){@media(hover:hover){.site .vp{container-type:size}.site:hover .vp img{top:0;transform:translateY(calc(100cqh - 100%))}}}
+
+/* ---------- html.wide: TVs, 4K screens. Everything grows with the screen. --h headings and pictures, --s reading text ---------- */
+.wide{--h:calc(100vw/1920);--s:var(--h);--pad:8vw}
+.tv.wide{--s:calc(100vw/1370);--pad:7vw}
+.wide body{font-size:calc(16*var(--s))}
+.wide .label,.wide #hero h6{font-size:calc(12*var(--s));margin-bottom:calc(28*var(--h))}
+.wide #hero h1{font-size:min(7.2vw,13.5vh)}.wide .roles{font-size:calc(19*var(--s));margin-top:calc(26*var(--h))}
+.wide #hero .photo{height:92vh}
+.wide .big{font-size:calc(64*var(--h))}
+.wide #start{font-size:calc(23*var(--s));padding:calc(18*var(--s)) calc(48*var(--s)) calc(14*var(--s));border-radius:99px}
+.wide #theme{width:calc(46*var(--s));height:calc(46*var(--s));top:calc(30*var(--h));left:2.6vw}.wide #theme svg{width:50%;height:50%}
+.wide header{padding:calc(30*var(--h)) 2.6vw}
+.wide nav a{font-size:calc(12*var(--s));height:1.6em;line-height:1.6em;opacity:.8}
+.wide #social{left:2.6vw;gap:calc(20*var(--s))}.wide #social a{width:calc(20*var(--s));height:calc(20*var(--s));opacity:.8}
+.wide #sound{font-size:calc(11*var(--s));right:2.2vw}
+.wide .row h2{font-size:calc(118*var(--h))}.wide #services .row h2{font-size:calc(106*var(--h))}.wide #worklist .row.name h2{font-size:calc(94*var(--h));padding:.38em 0 .28em}
+.wide .row .bd p,.wide #services .row .bd p{font-size:calc(15*var(--s));max-width:none}
+.wide #services .row .bd{grid-template-columns:minmax(0,1fr) minmax(0,24vw)}
+.wide #globe{width:27vw}.wide .dots{gap:calc(6*var(--h));margin-top:calc(22*var(--h))}.wide .dots i{width:calc(6*var(--h));height:calc(6*var(--h))}
+.wide .tl .yr{font-size:calc(30*var(--h))}.wide .tl .t{font-size:calc(35*var(--h))}.wide .tl .c{font-size:calc(14*var(--s))}
+.wide .tl .item,.wide .tl .item .alt{padding-top:calc(32*var(--h));padding-bottom:calc(32*var(--h))}
+.wide .show h3,.wide .case h3{font-size:calc(104*var(--h))}
+.wide .show p.txt,.wide .case .txt{font-size:calc(17*var(--s));max-width:26em}.wide .reel .txt{font-size:calc(15.5*var(--s));max-width:28em}
+.wide .show .tags span,.wide .case .tags span,.wide .reel .tags span{font-size:calc(11*var(--s));padding:.65em 1.2em;border-radius:99px}
+.wide .show,.wide .case{padding-top:calc(60*var(--h))}.wide .smg,.wide .sites,.wide .board{margin-top:calc(46*var(--h))}
+.wide .reel{flex-basis:calc(1060*var(--h));grid-template-columns:calc(360*var(--h)) minmax(0,1fr);gap:calc(52*var(--h))}.wide .reels{gap:calc(84*var(--h))}
+.wide .reel h4{font-size:calc(60*var(--h))}.wide .reel .lead{font-size:calc(19*var(--s))}
+.wide .phone button{font-size:calc(11*var(--s));padding:.9em 1.4em;border-radius:99px}
+.wide .arrows button{width:calc(58*var(--s));height:calc(58*var(--s))}.wide .arrows svg{width:40%;height:40%}
+.wide .logos{--g:calc(20*var(--h));margin-top:calc(48*var(--h))}.wide .logos .more b{font-size:calc(36*var(--h))}.wide .logos .via{font-size:calc(10*var(--h));padding:.4em .7em}
+.wide .igp{border-radius:calc(34*var(--h));border-width:calc(7*var(--h))}
+.wide .igh{gap:calc(14*var(--h));padding:calc(20*var(--h)) calc(16*var(--h))}.wide .igh img{width:calc(66*var(--h));height:calc(66*var(--h))}
+.wide .igh strong{font-size:calc(18*var(--h))}.wide .igh small,.wide .igh .n{font-size:calc(15*var(--h))}
+.wide .smc .t{font-size:calc(31*var(--h))}.wide .smc .d,.wide .site .d{font-size:calc(15*var(--s));max-width:none}
+.wide .more15 .igp strong{font-size:calc(120*var(--h))}.wide .more15 .igp span{font-size:calc(17*var(--s));max-width:12em}
+.wide .glimpse .disp{font-size:calc(70*var(--h))}.wide .glimpse em{font-size:calc(16*var(--s));max-width:17em}
+.wide .site .wb{padding:calc(11*var(--h)) calc(14*var(--h))}.wide .site .wb i{width:calc(10*var(--h));height:calc(10*var(--h))}.wide .site .wb em{font-size:calc(14*var(--h))}.wide .site b{font-size:calc(34*var(--h))}
+.wide .case .full,.wide .wa{font-size:calc(16*var(--s));padding:1em 1.7em .95em;border-radius:99px}.wide .wa svg{width:1.4em;height:1.4em}
+.wide .board .bar{padding:calc(14*var(--h)) calc(22*var(--h))}.wide .olv .name .lg{height:calc(28*var(--h))}
+.wide .board .tabs button,.wide .chs button{font-size:calc(14*var(--s));padding:.85em 1.35em}.wide .oar button{width:calc(46*var(--s));height:calc(46*var(--s))}.wide .oar svg{width:43%;height:43%}
+.wide .world{--k:var(--n)!important}.wide #b-flow .world{--k:calc(var(--n)*.82)!important}
+.wide .say{grid-template-columns:calc(370*var(--h)) minmax(0,1fr)}.wide .say .big{font-size:calc(66*var(--h))}.wide .say .qm{font-size:calc(150*var(--h))}.wide .say b{font-size:calc(33*var(--h))}.wide .say figcaption span,.wide .say small{font-size:calc(15*var(--s))}
+.wide #motto h2{font-size:11.5vw}.wide #motto .tag{font-size:calc(58*var(--h))}.wide #motto .by{font-size:calc(14*var(--s))}
+.wide .links a{font-size:calc(42*var(--h));padding-left:.6em}.wide .links a:before{width:.24em;height:.24em}.wide .links small{font-size:calc(13*var(--s))}
+.wide .info,.wide .info p,.wide .info a,.wide footer{font-size:calc(15*var(--s))}.wide .info b{font-size:calc(17*var(--s))}
+
+/* ---------- TV remote: the chosen thing gets a clear frame ---------- */
+.tv :focus{outline:calc(4*var(--h,1px)) solid var(--acc);outline-offset:calc(6*var(--h,1px))}
+.tv .hint{display:none}.tv .row:focus,.tv section:focus{outline:0}.tv #start:focus{outline-color:var(--ink)}
+.tv .glimpse:focus,.tv .phone button:focus{outline-color:var(--ink)}
+.tv .links li:focus-within{overflow:visible}.tv .links a:focus{color:var(--acc);outline:0;overflow:visible}.tv .links a:focus span+span{display:none}
+/* ---------- older browsers, as in many TVs ---------- */
+@supports not (translate:0){#start{transform:translate(-50%,50%)}#start.on:active{transform:translate(-50%,50%)}
+@media(max-aspect-ratio:1/1){#start{transform:translate(-50%,24px)}#start.on,#start.on:active{transform:translateX(-50%)}}}
+@supports not (aspect-ratio:1/1){.me,#hero .photo{width:auto}.me img,#hero .photo img{width:auto;height:100%}
+.phone:not(.x){height:0;padding-bottom:177.78%}.phone video{position:absolute;top:0;left:0}
+.site .vp{padding-bottom:62.5%}.say .ph{padding-bottom:125%;height:0}
+#theme svg{position:absolute;top:25%;left:25%;width:50%;height:50%}nav a{margin-left:auto}.tags span{margin:0 8px 8px 0}#social a+a{margin-top:22px}.olv .chs button{margin:0 3px}}
 </style>
 <style id="guard">img,video{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-user-select:none;user-select:none}a[href^="mailto:"],a[href^="tel:"],input,textarea{-webkit-user-select:text;user-select:text}@media print{html{display:none!important}}</style>
 <script id="guard-js">
@@ -594,7 +716,7 @@ addEventListener('keydown',e=>{const k=e.code,m=e.ctrlKey||e.metaKey;if(k==='F12
   <a href="https://github.com/kasinathkr05" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg></a>
   <a href="https://www.youtube.com/@poochandi_mon_trapped" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6 5h12a4.500 4.500 0 0 1 4.500 4.500v5A4.500 4.500 0 0 1 18 19H6a4.500 4.500 0 0 1-4.500-4.500v-5A4.500 4.500 0 0 1 6 5zm4 3.800v6.400l5.500-3.200z"/></svg></a>
 </div>
-<button id="sound" class="side" aria-label="Toggle sound"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Sound <b data-v="on" class="on">On</b> <b data-v="off">Off</b></button>
+<button id="sound" class="side" aria-label="Toggle sound"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="vw">Sound <b data-v="on" class="on">On</b> <b data-v="off">Off</b></span></button>
 
 <main>
   <!-- HERO -->
@@ -699,14 +821,14 @@ addEventListener('keydown',e=>{const k=e.code,m=e.ctrlKey||e.metaKey;if(k==='F12
         <a class="smc" href="https://www.instagram.com/kochin_food_blogger" target="_blank" rel="noopener">
           <span class="igp">
             <span class="igh"><img src="media/clients/kochin-food-blogger.webp" alt="" width="64" height="64"><span><strong>kochin_food_blogger</strong><small>Food blogger</small><span class="n"><b>1,059</b> posts<b>188k</b> followers</span></span></span>
-            <img class="g" src="media/work/ig-kochin-food-blogger.webp" alt="Nine posts from the Kochin Food Blogger Instagram page" width="968" height="1286" loading="lazy">
+            <img class="g" src="media/work/ig-kochin-food-blogger.webp" srcset="media/work/ig-kochin-food-blogger-640.webp 640w, media/work/ig-kochin-food-blogger.webp 968w" sizes="(max-width:720px) 82vw, 30vw" alt="Nine posts from the Kochin Food Blogger Instagram page" width="968" height="1286" loading="lazy">
           </span>
           <b class="t">Kochin Food Blogger</b><span class="d">Food reviews, new menus and must-try dishes from Kochi and beyond.</span>
         </a>
         <a class="smc" href="https://www.instagram.com/meenchatti_/" target="_blank" rel="noopener">
           <span class="igp">
             <span class="igh"><img src="media/clients/meenchatti.webp" alt="" width="64" height="64"><span><strong>meenchatti_</strong><small>Seafood restaurant</small><span class="n"><b>477</b> posts<b>144k</b> followers</span></span></span>
-            <img class="g" src="media/work/ig-meenchatti.webp" alt="Nine posts from the Meenchatti Instagram page" width="968" height="1286" loading="lazy">
+            <img class="g" src="media/work/ig-meenchatti.webp" srcset="media/work/ig-meenchatti-640.webp 640w, media/work/ig-meenchatti.webp 968w" sizes="(max-width:720px) 82vw, 30vw" alt="Nine posts from the Meenchatti Instagram page" width="968" height="1286" loading="lazy">
           </span>
           <b class="t">Meenchatti</b><span class="d">Seafood restaurant with branches in Aluva, Muttom, Angamaly and more.</span>
         </a>
@@ -723,7 +845,7 @@ addEventListener('keydown',e=>{const k=e.code,m=e.ctrlKey||e.metaKey;if(k==='F12
         <div class="tags"><span>Poster design</span><span>Print</span></div>
         <p class="txt">Executive Committee 2026 poster for Kerala Samajam of South Florida. Eighteen people on one page, each easy to find by name and role.</p>
       </div>
-      <div class="sheet"><img src="media/work/samajam-poster.webp" alt="Kerala Samajam of South Florida Executive Committee 2026 poster" width="1800" height="1262" loading="lazy"></div>
+      <div class="sheet"><img src="media/work/samajam-poster.webp" srcset="media/work/samajam-poster-900.webp 900w, media/work/samajam-poster.webp 1800w" sizes="(max-width:720px) 96vw, 50vw" alt="Kerala Samajam of South Florida Executive Committee 2026 poster" width="1800" height="1262" loading="lazy"></div>
     </div>
 
     <div class="case" id="sites">
@@ -736,15 +858,15 @@ addEventListener('keydown',e=>{const k=e.code,m=e.ctrlKey||e.metaKey;if(k==='F12
       </div>
       <div class="sites">
         <a class="site" href="https://www.beegumshahijas.com" target="_blank" rel="noopener">
-          <span class="win"><span class="wb"><i></i><i></i><i></i><em>www.beegumshahijas.com</em></span><span class="vp"><img src="media/work/site-beegum-shahijas.webp" alt="Beegum Shahijas website" width="1372" height="1788" loading="lazy"></span></span>
+          <span class="win"><span class="wb"><i></i><i></i><i></i><em>www.beegumshahijas.com</em></span><span class="vp"><img src="media/work/site-beegum-shahijas.webp" srcset="media/work/site-beegum-shahijas-640.webp 640w, media/work/site-beegum-shahijas.webp 1372w" sizes="(max-width:720px) 82vw, 30vw" alt="Beegum Shahijas website" width="1372" height="1788" loading="lazy"></span></span>
           <b>Beegum Shahijas</b><span class="d">Online store for a Kozhikode food brand, with products, a cart and ordering.</span>
         </a>
         <a class="site" href="https://www.ilmoraislamic.com" target="_blank" rel="noopener">
-          <span class="win"><span class="wb"><i></i><i></i><i></i><em>www.ilmoraislamic.com</em></span><span class="vp"><img src="media/work/site-ilmora-islamic.webp" alt="Ilmora Islamic website" width="1366" height="2137" loading="lazy"></span></span>
+          <span class="win"><span class="wb"><i></i><i></i><i></i><em>www.ilmoraislamic.com</em></span><span class="vp"><img src="media/work/site-ilmora-islamic.webp" srcset="media/work/site-ilmora-islamic-640.webp 640w, media/work/site-ilmora-islamic.webp 1366w" sizes="(max-width:720px) 82vw, 30vw" alt="Ilmora Islamic website" width="1366" height="2137" loading="lazy"></span></span>
           <b>Ilmora Islamic</b><span class="d">An online Islamic school for children, with courses, trial sign-up and a login portal.</span>
         </a>
         <a class="site" href="https://www.crochemama.com" target="_blank" rel="noopener">
-          <span class="win"><span class="wb"><i></i><i></i><i></i><em>www.crochemama.com</em></span><span class="vp"><img src="media/work/site-croche-mama.webp" alt="Croche Mama website" width="1372" height="1233" loading="lazy"></span></span>
+          <span class="win"><span class="wb"><i></i><i></i><i></i><em>www.crochemama.com</em></span><span class="vp"><img src="media/work/site-croche-mama.webp" srcset="media/work/site-croche-mama-640.webp 640w, media/work/site-croche-mama.webp 1372w" sizes="(max-width:720px) 82vw, 30vw" alt="Croche Mama website" width="1372" height="1233" loading="lazy"></span></span>
           <b>Croche Mama</b><span class="d">A shop and class site for a crochet designer: dolls to pre-order and six levels of courses.</span>
         </a>
       </div>
@@ -761,9 +883,9 @@ addEventListener('keydown',e=>{const k=e.code,m=e.ctrlKey||e.metaKey;if(k==='F12
       </div>
       <div class="board olv">
         <div class="bar"><span class="name"><img class="lg" src="olive/logo.png" alt="Olive" width="819" height="257"></span><div class="tabs"><button type="button" data-b="screens" aria-pressed="true">Screens</button><button type="button" data-b="flow" aria-pressed="false">User flow</button></div><span class="hint oar"><button type="button" aria-label="Back" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></span></div>
-        <div class="pan" id="b-screens" tabindex="0" role="group" aria-label="21 screens of the Olive app"><div class="world" style="--w:7782px;--h:760px"><div id="w-screens"><i class="glow" style="left:-34px;--c:#f0a03c"></i><figure class="iph" data-c="0" style="left:56px"><span class="body"><img src="olive/open.webp" alt="Olive app, Welcome screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Welcome<span>One button, and the food</span></figcaption></figure><i class="glow" style="left:308px;--c:#f0a03c"></i><figure class="iph" data-c="0" style="left:398px"><span class="body"><img src="olive/home.webp" alt="Olive app, Home screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Home<span>Turn the dial, see what is baking</span></figcaption></figure><i class="glow" style="left:650px;--c:#e2344f"></i><figure class="iph" data-c="0" style="left:740px"><span class="body"><img src="olive/menu.webp" alt="Olive app, Menu screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Menu<span>Five groups, each with its own light</span></figcaption></figure><i class="glow" style="left:992px;--c:#f0a03c"></i><figure class="iph" data-c="0" style="left:1082px"><span class="body"><img src="olive/list.webp" alt="Olive app, Category screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Category<span>The food steps out of its card</span></figcaption></figure><i class="glow" style="left:1334px;--c:#f0a03c"></i><figure class="iph" data-c="0" style="left:1424px"><span class="body"><img src="olive/search.webp" alt="Olive app, Search screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Search<span>Type it the way you say it</span></figcaption></figure><i class="glow" style="left:1676px;--c:#f0a03c"></i><figure class="iph" data-c="1" style="left:1766px"><span class="body"><img src="olive/item.webp" alt="Olive app, Chicken Puffs screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Chicken Puffs<span>The food colors the screen</span></figcaption></figure><i class="glow" style="left:2018px;--c:#e2344f"></i><figure class="iph" data-c="1" style="left:2108px"><span class="body"><img src="olive/itemv.webp" alt="Olive app, Red Velvet screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Red Velvet<span>The same screen, in red</span></figcaption></figure><i class="glow" style="left:2360px;--c:#2f9d57"></i><figure class="iph" data-c="1" style="left:2450px"><span class="body"><img src="olive/itema.webp" alt="Olive app, Ela Ada screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Ela Ada<span>Leaf green, for a leaf</span></figcaption></figure><i class="glow" style="left:2702px;--c:#f0a03c"></i><figure class="iph" data-c="1" style="left:2792px"><span class="body"><img src="olive/itemb.webp" alt="Olive app, Banana Fry screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Banana Fry<span>Gold, straight from the oil</span></figcaption></figure><i class="glow" style="left:3044px;--c:#ff9a45"></i><figure class="iph" data-c="2" style="left:3134px"><span class="body"><img src="olive/cake.webp" alt="Olive app, Cake screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Cake<span>Write on it before you order</span></figcaption></figure><i class="glow" style="left:3386px;--c:#c99a68"></i><figure class="iph" data-c="2" style="left:3476px"><span class="body"><img src="olive/bag.webp" alt="Olive app, Bag screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Bag<span>It looks like a real tray</span></figcaption></figure><i class="glow" style="left:3728px;--c:#f0a03c"></i><figure class="iph" data-c="2" style="left:3818px"><span class="body"><img src="olive/pay.webp" alt="Olive app, Time and payment screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Time and payment<span>Hot snacks today, cake tomorrow</span></figcaption></figure><i class="glow" style="left:4070px;--c:#f0a03c"></i><figure class="iph" data-c="3" style="left:4160px"><span class="body"><img src="olive/track.webp" alt="Olive app, Live map screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Live map<span>One big time to look at</span></figcaption></figure><i class="glow" style="left:4412px;--c:#f0a03c"></i><figure class="iph" data-c="3" style="left:4502px"><span class="body"><img src="olive/lock.webp" alt="Olive app, Lock Screen screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Lock Screen<span>Follow it without opening the app</span></figcaption></figure><i class="glow" style="left:4754px;--c:#2f9d57"></i><figure class="iph" data-c="4" style="left:4844px"><span class="body"><img src="olive/who.webp" alt="Olive app, Home or shop screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Home or shop<span>Shops order in their own way</span></figcaption></figure><i class="glow" style="left:5096px;--c:#34d399"></i><figure class="iph" data-c="4" style="left:5186px"><span class="body"><img src="olive/week.webp" alt="Olive app, Every week screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Every week<span>Taller stack, busier day</span></figcaption></figure><i class="glow" style="left:5438px;--c:#f4b183"></i><figure class="iph" data-c="4" style="left:5528px"><span class="body"><img src="olive/tomorrow.webp" alt="Olive app, Tomorrow screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Tomorrow<span>Change the pieces until 8 PM</span></figcaption></figure><i class="glow" style="left:5780px;--c:#f4b183"></i><figure class="iph" data-c="4" style="left:5870px"><span class="body"><img src="olive/received.webp" alt="Olive app, Shop order screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Shop order<span>Two gaps mean two missing puffs</span></figcaption></figure><i class="glow" style="left:6122px;--c:#34d399"></i><figure class="iph" data-c="4" style="left:6212px"><span class="body"><img src="olive/bills.webp" alt="Olive app, Monthly bill screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Monthly bill<span>Every morning of the month</span></figcaption></figure><i class="glow" style="left:6464px;--c:#34d399"></i><figure class="iph" data-c="5" style="left:6554px"><span class="body"><img src="olive/rider.webp" alt="Olive app, Rider screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Rider<span>The next stop, in big type</span></figcaption></figure><i class="glow" style="left:7078px;--c:#f0a03c"></i><figure class="iph pad" data-c="5" style="left:6896px"><span class="body"><img src="olive/bake.webp" alt="Olive app, Kitchen iPad screen" width="1770" height="1230" loading="lazy" draggable="false"></span><figcaption>Kitchen iPad<span>Every order, turned into trays</span></figcaption></figure></div></div></div>
+        <div class="pan" id="b-screens" tabindex="0" role="group" aria-label="21 screens of the Olive app"><div class="world" style="--w:7782px;--h:760px"><div id="w-screens"><i class="glow" style="left:-34px;--c:#f0a03c"></i><figure class="iph" data-c="0" style="left:56px"><span class="body"><img src="olive/open.webp" srcset="olive/open-400.webp 400w, olive/open.webp 780w" sizes="268px" alt="Olive app, Welcome screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Welcome<span>One button, and the food</span></figcaption></figure><i class="glow" style="left:308px;--c:#f0a03c"></i><figure class="iph" data-c="0" style="left:398px"><span class="body"><img src="olive/home.webp" alt="Olive app, Home screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Home<span>Turn the dial, see what is baking</span></figcaption></figure><i class="glow" style="left:650px;--c:#e2344f"></i><figure class="iph" data-c="0" style="left:740px"><span class="body"><img src="olive/menu.webp" srcset="olive/menu-400.webp 400w, olive/menu.webp 780w" sizes="268px" alt="Olive app, Menu screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Menu<span>Five groups, each with its own light</span></figcaption></figure><i class="glow" style="left:992px;--c:#f0a03c"></i><figure class="iph" data-c="0" style="left:1082px"><span class="body"><img src="olive/list.webp" srcset="olive/list-400.webp 400w, olive/list.webp 780w" sizes="268px" alt="Olive app, Category screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Category<span>The food steps out of its card</span></figcaption></figure><i class="glow" style="left:1334px;--c:#f0a03c"></i><figure class="iph" data-c="0" style="left:1424px"><span class="body"><img src="olive/search.webp" srcset="olive/search-400.webp 400w, olive/search.webp 780w" sizes="268px" alt="Olive app, Search screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Search<span>Type it the way you say it</span></figcaption></figure><i class="glow" style="left:1676px;--c:#f0a03c"></i><figure class="iph" data-c="1" style="left:1766px"><span class="body"><img src="olive/item.webp" srcset="olive/item-400.webp 400w, olive/item.webp 780w" sizes="268px" alt="Olive app, Chicken Puffs screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Chicken Puffs<span>The food colors the screen</span></figcaption></figure><i class="glow" style="left:2018px;--c:#e2344f"></i><figure class="iph" data-c="1" style="left:2108px"><span class="body"><img src="olive/itemv.webp" srcset="olive/itemv-400.webp 400w, olive/itemv.webp 780w" sizes="268px" alt="Olive app, Red Velvet screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Red Velvet<span>The same screen, in red</span></figcaption></figure><i class="glow" style="left:2360px;--c:#2f9d57"></i><figure class="iph" data-c="1" style="left:2450px"><span class="body"><img src="olive/itema.webp" srcset="olive/itema-400.webp 400w, olive/itema.webp 780w" sizes="268px" alt="Olive app, Ela Ada screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Ela Ada<span>Leaf green, for a leaf</span></figcaption></figure><i class="glow" style="left:2702px;--c:#f0a03c"></i><figure class="iph" data-c="1" style="left:2792px"><span class="body"><img src="olive/itemb.webp" srcset="olive/itemb-400.webp 400w, olive/itemb.webp 780w" sizes="268px" alt="Olive app, Banana Fry screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Banana Fry<span>Gold, straight from the oil</span></figcaption></figure><i class="glow" style="left:3044px;--c:#ff9a45"></i><figure class="iph" data-c="2" style="left:3134px"><span class="body"><img src="olive/cake.webp" srcset="olive/cake-400.webp 400w, olive/cake.webp 780w" sizes="268px" alt="Olive app, Cake screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Cake<span>Write on it before you order</span></figcaption></figure><i class="glow" style="left:3386px;--c:#c99a68"></i><figure class="iph" data-c="2" style="left:3476px"><span class="body"><img src="olive/bag.webp" srcset="olive/bag-400.webp 400w, olive/bag.webp 780w" sizes="268px" alt="Olive app, Bag screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Bag<span>It looks like a real tray</span></figcaption></figure><i class="glow" style="left:3728px;--c:#f0a03c"></i><figure class="iph" data-c="2" style="left:3818px"><span class="body"><img src="olive/pay.webp" srcset="olive/pay-400.webp 400w, olive/pay.webp 780w" sizes="268px" alt="Olive app, Time and payment screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Time and payment<span>Hot snacks today, cake tomorrow</span></figcaption></figure><i class="glow" style="left:4070px;--c:#f0a03c"></i><figure class="iph" data-c="3" style="left:4160px"><span class="body"><img src="olive/track.webp" srcset="olive/track-400.webp 400w, olive/track.webp 780w" sizes="268px" alt="Olive app, Live map screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Live map<span>One big time to look at</span></figcaption></figure><i class="glow" style="left:4412px;--c:#f0a03c"></i><figure class="iph" data-c="3" style="left:4502px"><span class="body"><img src="olive/lock.webp" srcset="olive/lock-400.webp 400w, olive/lock.webp 780w" sizes="268px" alt="Olive app, Lock Screen screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Lock Screen<span>Follow it without opening the app</span></figcaption></figure><i class="glow" style="left:4754px;--c:#2f9d57"></i><figure class="iph" data-c="4" style="left:4844px"><span class="body"><img src="olive/who.webp" srcset="olive/who-400.webp 400w, olive/who.webp 780w" sizes="268px" alt="Olive app, Home or shop screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Home or shop<span>Shops order in their own way</span></figcaption></figure><i class="glow" style="left:5096px;--c:#34d399"></i><figure class="iph" data-c="4" style="left:5186px"><span class="body"><img src="olive/week.webp" srcset="olive/week-400.webp 400w, olive/week.webp 780w" sizes="268px" alt="Olive app, Every week screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Every week<span>Taller stack, busier day</span></figcaption></figure><i class="glow" style="left:5438px;--c:#f4b183"></i><figure class="iph" data-c="4" style="left:5528px"><span class="body"><img src="olive/tomorrow.webp" srcset="olive/tomorrow-400.webp 400w, olive/tomorrow.webp 780w" sizes="268px" alt="Olive app, Tomorrow screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Tomorrow<span>Change the pieces until 8 PM</span></figcaption></figure><i class="glow" style="left:5780px;--c:#f4b183"></i><figure class="iph" data-c="4" style="left:5870px"><span class="body"><img src="olive/received.webp" srcset="olive/received-400.webp 400w, olive/received.webp 780w" sizes="268px" alt="Olive app, Shop order screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Shop order<span>Two gaps mean two missing puffs</span></figcaption></figure><i class="glow" style="left:6122px;--c:#34d399"></i><figure class="iph" data-c="4" style="left:6212px"><span class="body"><img src="olive/bills.webp" srcset="olive/bills-400.webp 400w, olive/bills.webp 780w" sizes="268px" alt="Olive app, Monthly bill screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Monthly bill<span>Every morning of the month</span></figcaption></figure><i class="glow" style="left:6464px;--c:#34d399"></i><figure class="iph" data-c="5" style="left:6554px"><span class="body"><img src="olive/rider.webp" srcset="olive/rider-400.webp 400w, olive/rider.webp 780w" sizes="268px" alt="Olive app, Rider screen" width="780" height="1688" loading="lazy" draggable="false"><span class="isle"></span></span><figcaption>Rider<span>The next stop, in big type</span></figcaption></figure><i class="glow" style="left:7078px;--c:#f0a03c"></i><figure class="iph pad" data-c="5" style="left:6896px"><span class="body"><img src="olive/bake.webp" srcset="olive/bake-860.webp 860w, olive/bake.webp 1770w" sizes="(max-width:720px) 390px, 802px" alt="Olive app, Kitchen iPad screen" width="1770" height="1230" loading="lazy" draggable="false"></span><figcaption>Kitchen iPad<span>Every order, turned into trays</span></figcaption></figure></div></div></div>
         <div class="chs" role="group" aria-label="Parts of the app"><button type="button" aria-pressed="true">Browse</button><button type="button" aria-pressed="false">Products</button><button type="button" aria-pressed="false">Order</button><button type="button" aria-pressed="false">Track</button><button type="button" aria-pressed="false">Shops</button><button type="button" aria-pressed="false">Kitchen</button></div>
-        <div class="pan" id="b-flow" tabindex="0" role="group" aria-label="User flow of the Olive app, from order to delivery" hidden><div class="world" style="--w:2210px;--h:850px;--k:var(--kf,1)"><div id="w-flow"><svg aria-hidden="true" viewBox="0 0 2210 850"><defs><marker id="om0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1l7 4-7 4" fill="none" stroke="#a59d96" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="om1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1l7 4-7 4" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><path class="ow" marker-end="url(#om0)" d="M206 205H242"/><path class="ow" marker-end="url(#om0)" d="M396 205H432"/><path class="ow" marker-end="url(#om0)" d="M586 205H622"/><path class="ow" marker-end="url(#om0)" d="M776 205H812"/><path class="ow" marker-end="url(#om0)" d="M130 391V603Q130 625 152 625H242"/><path class="ow" marker-end="url(#om0)" d="M396 625H432"/><path class="ow" marker-end="url(#om0)" d="M586 625H616"/><path class="ow" marker-end="url(#om0)" d="M776 625H806"/><path class="ow" marker-end="url(#om0)" d="M1976 205H2012"/><path class="ow" marker-end="url(#om0)" d="M1976 625H2012"/><path class="ow g" marker-end="url(#om1)" d="M964 205H1068Q1090 205 1090 227V373"/><path class="ow go" d="M964 205H1068Q1090 205 1090 227V373"/><path class="ow g" marker-end="url(#om1)" d="M966 625H1068Q1090 625 1090 603V457"/><path class="ow go" d="M966 625H1068Q1090 625 1090 603V457"/><path class="ow g" marker-end="url(#om1)" d="M1166 415H1210"/><path class="ow go" d="M1166 415H1210"/><path class="ow g" marker-end="url(#om1)" d="M1562 415H1632"/><path class="ow go" d="M1562 415H1632"/><path class="ow g" marker-end="url(#om1)" d="M1710 263V227Q1710 205 1732 205H1822"/><path class="ow go" d="M1710 263V227Q1710 205 1732 205H1822"/><path class="ow g" marker-end="url(#om1)" d="M1710 605V617Q1710 639 1732 639H1822"/><path class="ow go" d="M1710 605V617Q1710 639 1732 639H1822"/><text x="144" y="427">Shop</text><text x="1734" y="191">To homes</text><text x="1734" y="663">To shops</text></svg><div class="oth" style="left:62px;top:58px"><img src="olive/who.webp" alt="" loading="lazy" draggable="false"><span>Home or shop</span></div><div class="oth" style="left:252px;top:58px"><img src="olive/home.webp" alt="" loading="lazy" draggable="false"><span>Home</span></div><div class="oth" style="left:442px;top:58px"><img src="olive/item.webp" alt="" loading="lazy" draggable="false"><span>Product</span></div><div class="oth" style="left:632px;top:58px"><img src="olive/bag.webp" alt="" loading="lazy" draggable="false"><span>Bag</span></div><div class="oth" style="left:822px;top:58px"><img src="olive/pay.webp" alt="" loading="lazy" draggable="false"><span>Pay</span></div><div class="oth" style="left:252px;top:478px"><img src="olive/week.webp" alt="" loading="lazy" draggable="false"><span>Every week</span></div><div class="oth" style="left:442px;top:478px"><img src="olive/tomorrow.webp" alt="" loading="lazy" draggable="false"><span>Tomorrow</span></div><div class="obx " style="left:624px;top:593px">Edit pieces</div><div class="obx " style="left:814px;top:593px">Locked at 8 PM</div><div class="obx m" style="left:1014px;top:383px">Next bake</div><div class="oth tb" style="left:1220px;top:297px"><img src="olive/bake.webp" alt="" loading="lazy" draggable="false"><span>Kitchen iPad</span></div><div class="oth" style="left:1642px;top:268px"><img src="olive/rider.webp" alt="" loading="lazy" draggable="false"><span>Rider</span></div><div class="oth" style="left:1832px;top:58px"><img src="olive/track.webp" alt="" loading="lazy" draggable="false"><span>Live map</span></div><div class="oth" style="left:2022px;top:58px"><img src="olive/lock.webp" alt="" loading="lazy" draggable="false"><span>Lock Screen</span></div><div class="oth" style="left:1832px;top:478px"><img src="olive/received.webp" alt="" loading="lazy" draggable="false"><span>Count the tray</span></div><div class="oth" style="left:2022px;top:478px"><img src="olive/bills.webp" alt="" loading="lazy" draggable="false"><span>Monthly bill</span></div></div></div></div>
+        <div class="pan" id="b-flow" tabindex="0" role="group" aria-label="User flow of the Olive app, from order to delivery" hidden><div class="world" style="--w:2210px;--h:850px;--k:var(--kf,1)"><div id="w-flow"><svg aria-hidden="true" viewBox="0 0 2210 850"><defs><marker id="om0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1l7 4-7 4" fill="none" stroke="#a59d96" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="om1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1l7 4-7 4" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><path class="ow" marker-end="url(#om0)" d="M206 205H242"/><path class="ow" marker-end="url(#om0)" d="M396 205H432"/><path class="ow" marker-end="url(#om0)" d="M586 205H622"/><path class="ow" marker-end="url(#om0)" d="M776 205H812"/><path class="ow" marker-end="url(#om0)" d="M130 391V603Q130 625 152 625H242"/><path class="ow" marker-end="url(#om0)" d="M396 625H432"/><path class="ow" marker-end="url(#om0)" d="M586 625H616"/><path class="ow" marker-end="url(#om0)" d="M776 625H806"/><path class="ow" marker-end="url(#om0)" d="M1976 205H2012"/><path class="ow" marker-end="url(#om0)" d="M1976 625H2012"/><path class="ow g" marker-end="url(#om1)" d="M964 205H1068Q1090 205 1090 227V373"/><path class="ow go" d="M964 205H1068Q1090 205 1090 227V373"/><path class="ow g" marker-end="url(#om1)" d="M966 625H1068Q1090 625 1090 603V457"/><path class="ow go" d="M966 625H1068Q1090 625 1090 603V457"/><path class="ow g" marker-end="url(#om1)" d="M1166 415H1210"/><path class="ow go" d="M1166 415H1210"/><path class="ow g" marker-end="url(#om1)" d="M1562 415H1632"/><path class="ow go" d="M1562 415H1632"/><path class="ow g" marker-end="url(#om1)" d="M1710 263V227Q1710 205 1732 205H1822"/><path class="ow go" d="M1710 263V227Q1710 205 1732 205H1822"/><path class="ow g" marker-end="url(#om1)" d="M1710 605V617Q1710 639 1732 639H1822"/><path class="ow go" d="M1710 605V617Q1710 639 1732 639H1822"/><text x="144" y="427">Shop</text><text x="1734" y="191">To homes</text><text x="1734" y="663">To shops</text></svg><div class="oth" style="left:62px;top:58px"><img src="olive/who.webp" srcset="olive/who-400.webp 400w, olive/who.webp 780w" sizes="136px" alt="" loading="lazy" draggable="false"><span>Home or shop</span></div><div class="oth" style="left:252px;top:58px"><img src="olive/home.webp" alt="" loading="lazy" draggable="false"><span>Home</span></div><div class="oth" style="left:442px;top:58px"><img src="olive/item.webp" srcset="olive/item-400.webp 400w, olive/item.webp 780w" sizes="136px" alt="" loading="lazy" draggable="false"><span>Product</span></div><div class="oth" style="left:632px;top:58px"><img src="olive/bag.webp" srcset="olive/bag-400.webp 400w, olive/bag.webp 780w" sizes="136px" alt="" loading="lazy" draggable="false"><span>Bag</span></div><div class="oth" style="left:822px;top:58px"><img src="olive/pay.webp" srcset="olive/pay-400.webp 400w, olive/pay.webp 780w" sizes="136px" alt="" loading="lazy" draggable="false"><span>Pay</span></div><div class="oth" style="left:252px;top:478px"><img src="olive/week.webp" srcset="olive/week-400.webp 400w, olive/week.webp 780w" sizes="136px" alt="" loading="lazy" draggable="false"><span>Every week</span></div><div class="oth" style="left:442px;top:478px"><img src="olive/tomorrow.webp" srcset="olive/tomorrow-400.webp 400w, olive/tomorrow.webp 780w" sizes="136px" alt="" loading="lazy" draggable="false"><span>Tomorrow</span></div><div class="obx " style="left:624px;top:593px">Edit pieces</div><div class="obx " style="left:814px;top:593px">Locked at 8 PM</div><div class="obx m" style="left:1014px;top:383px">Next bake</div><div class="oth tb" style="left:1220px;top:297px"><img src="olive/bake.webp" srcset="olive/bake-860.webp 860w, olive/bake.webp 1770w" sizes="338px" alt="" loading="lazy" draggable="false"><span>Kitchen iPad</span></div><div class="oth" style="left:1642px;top:268px"><img src="olive/rider.webp" srcset="olive/rider-400.webp 400w, olive/rider.webp 780w" sizes="136px" alt="" loading="lazy" draggable="false"><span>Rider</span></div><div class="oth" style="left:1832px;top:58px"><img src="olive/track.webp" srcset="olive/track-400.webp 400w, olive/track.webp 780w" sizes="136px" alt="" loading="lazy" draggable="false"><span>Live map</span></div><div class="oth" style="left:2022px;top:58px"><img src="olive/lock.webp" srcset="olive/lock-400.webp 400w, olive/lock.webp 780w" sizes="136px" alt="" loading="lazy" draggable="false"><span>Lock Screen</span></div><div class="oth" style="left:1832px;top:478px"><img src="olive/received.webp" srcset="olive/received-400.webp 400w, olive/received.webp 780w" sizes="136px" alt="" loading="lazy" draggable="false"><span>Count the tray</span></div><div class="oth" style="left:2022px;top:478px"><img src="olive/bills.webp" srcset="olive/bills-400.webp 400w, olive/bills.webp 780w" sizes="136px" alt="" loading="lazy" draggable="false"><span>Monthly bill</span></div></div></div></div>
       </div>
     </div>
     <a class="glimpse" href="#contact"><span class="disp">This is just <strong>a glimpse</strong></span><em>There is a lot more where this came from. Ask me for the rest.</em></a>
@@ -839,8 +961,8 @@ addEventListener('keydown',e=>{const k=e.code,m=e.ctrlKey||e.metaKey;if(k==='F12
     <p class="label">What they said</p>
     <figure class="say">
       <a class="ph" href="https://www.instagram.com/kochin_food_blogger/" target="_blank" rel="noopener" aria-label="Minar Majeed on Instagram">
-        <img src="media/people/minar.webp" alt="Minar Majeed" width="720" height="900" loading="lazy">
-        <img class="c" src="media/people/minar-color.webp" alt="" width="720" height="900" loading="lazy">
+        <img src="media/people/minar.webp" srcset="media/people/minar-400.webp 400w, media/people/minar.webp 720w" sizes="(max-width:720px) 132px, 23vw" alt="Minar Majeed" width="720" height="900" loading="lazy">
+        <img class="c" src="media/people/minar-color.webp" srcset="media/people/minar-color-400.webp 400w, media/people/minar-color.webp 720w" sizes="(max-width:720px) 132px, 23vw" alt="" width="720" height="900" loading="lazy">
       </a>
       <blockquote>
         <span class="qm" aria-hidden="true">“</span>
@@ -864,8 +986,8 @@ addEventListener('keydown',e=>{const k=e.code,m=e.ctrlKey||e.metaKey;if(k==='F12
     </figure>
     <figure class="say">
       <a class="ph" href="https://www.instagram.com/aswinthefilmer/" target="_blank" rel="noopener" aria-label="Aswin PS on Instagram">
-        <img src="media/people/aswin.webp" alt="Aswin PS" width="720" height="900" loading="lazy">
-        <img class="c" src="media/people/aswin-color.webp" alt="" width="720" height="900" loading="lazy">
+        <img src="media/people/aswin.webp" srcset="media/people/aswin-400.webp 400w, media/people/aswin.webp 720w" sizes="(max-width:720px) 132px, 23vw" alt="Aswin PS" width="720" height="900" loading="lazy">
+        <img class="c" src="media/people/aswin-color.webp" srcset="media/people/aswin-color-400.webp 400w, media/people/aswin-color.webp 720w" sizes="(max-width:720px) 132px, 23vw" alt="" width="720" height="900" loading="lazy">
       </a>
       <blockquote>
         <span class="qm" aria-hidden="true">“</span>
@@ -920,7 +1042,7 @@ addEventListener('keydown',e=>{const k=e.code,m=e.ctrlKey||e.metaKey;if(k==='F12
 
 <script>
 {
-const coarse=matchMedia('(hover:none)').matches,$=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const coarse=matchMedia('(hover:none)').matches,isLite=()=>document.documentElement.classList.contains('lite'),$=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* screen height is measured once per width, so nothing resizes when the browser bar hides on scroll */
@@ -1040,16 +1162,18 @@ $('#services').innerHTML=services.map(rowHTML).join('');
 $('#worklist').insertAdjacentHTML('beforeend',work.map(rowHTML).join(''));
 $('#history').innerHTML=history.map(([y,t,c,a])=>`<div class="item rv"><div class="yr">${esc(y)}</div><div><p class="t">${esc(t)}</p><p class="c">${esc(c)}</p></div><div class="alt" aria-hidden="true"><div class="yr">${esc(y)}</div><div><p class="t">${esc(a)}</p><p class="c">${esc(c)}</p></div></div></div>`).join('');
 $('#logos').innerHTML=clients.map(([f,n,tag])=>`<li${n?` title="${esc(tag?n+', '+tag:n)}"`:''}><img src="media/clients/${f}.webp" alt="${esc(n||'Client logo')}" width="480" height="480" loading="lazy">${tag?`<span class="via">${esc(tag)}</span>`:''}</li>`).join('')+'<li class="more" title="And many more"><b>etc. <i>etc. </i><i>etc…</i></b></li>';
-$$('.row').forEach(r=>{r.addEventListener('click',()=>{const o=r.classList.contains('open');r.parentElement.querySelectorAll('.row.open').forEach(x=>x.classList.remove('open'));if(!o)r.classList.add('open')});r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();r.click()}})});
+$$('.row').forEach(r=>{r.addEventListener('click',()=>{const o=r.classList.contains('open');r.parentElement.querySelectorAll('.row.open').forEach(x=>x.classList.remove('open'));if(!o)r.classList.add('open')});r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.keyCode===13||e.key===' '){e.preventDefault();r.click()}})});
 
 /* split hero letters */
 $$('.split .w').forEach((w,wi)=>{w.innerHTML=[...w.textContent].map((c,ci)=>`<span class="ch" style="transition-delay:${(wi*.12+ci*.035).toFixed(3)}s">${c===' '?'&nbsp;':esc(c)}</span>`).join('')});
 
 /* ---- showcase video ---- */
 const phones=$$('.phone'),vids=phones.map(p=>p.querySelector('video'));
-const vio=new IntersectionObserver(es=>{for(const e of es){const v=e.target.querySelector('video'),r=e.intersectionRatio;if(r>=.1)phones.forEach(p=>p.classList.add('in'));if(r>=.5)v.play().catch(()=>{});else if(r<.35){v.pause();if(!v.muted){v.muted=true;label()}}}},{threshold:[0,.1,.35,.5]});
+const lightFilms=()=>{if(isLite())vids.forEach(v=>{const s=v.getAttribute('src');if(!v.readyState&&!/-lite/.test(s))v.src=s.replace('.mp4','-lite.mp4')})};lightFilms();addEventListener('lite',lightFilms);
+const vio=new IntersectionObserver(es=>{for(const e of es){const v=e.target.querySelector('video'),r=e.intersectionRatio;if(r>=.1)phones.forEach(p=>p.classList.add('in'));v.share=r;if(r>=.5){if(!isLite())v.play().catch(()=>{})}else if(r<.35){v.pause();if(!v.muted){v.muted=true;label()}}}
+ if(isLite()){const best=vids.find(v=>!v.muted&&v.share>=.5)||vids.find(v=>v.share>=.5);vids.forEach(v=>{if(v!==best)v.pause()});if(best&&best.paused)best.play().catch(()=>{})}},{threshold:[0,.1,.35,.5]});
 const label=()=>phones.forEach((p,i)=>p.querySelector('button').textContent=vids[i].muted?'Sound on':'Sound off');
-phones.forEach((p,i)=>{vio.observe(p);p.querySelector('button').addEventListener('click',()=>{const v=vids[i],on=v.muted;vids.forEach(x=>x.muted=true);v.muted=!on;label();if(on){v.currentTime=0;v.play().catch(()=>{});if(audio.on)$('#sound').click()}})});
+phones.forEach((p,i)=>{vio.observe(p);p.querySelector('button').addEventListener('click',()=>{const v=vids[i],on=v.muted;vids.forEach(x=>x.muted=true);v.muted=!on;label();if(on){if(isLite())vids.forEach(x=>x!==v&&x.pause());v.currentTime=0;v.play().catch(()=>{});if(audio.on)$('#sound').click()}})});
 
 /* ---- video strip: arrows, and dragging with a mouse ---- */
 {const r=$('.reels'),[prev,next]=$$('.arrows button'),cards=[...r.children];
@@ -1104,7 +1228,9 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));let ready=false,done=false;
 /* a little depth when the pointer moves */
 let tx=0,x=0,moving=false;
 const drift=()=>{if(done){moving=false;return}x+=(tx-x)*.07;me.style.transform=`translateX(${(x*9).toFixed(2)}px)`;nm.style.transform=`translateX(${(-x*12).toFixed(2)}px)`;if(Math.abs(tx-x)>.002)requestAnimationFrame(drift);else moving=false};
-if(!still&&!coarse)ld.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||done)return;tx=e.clientX/innerWidth*2-1;if(!moving){moving=true;requestAnimationFrame(drift)}});
+if(!still&&!coarse&&!isLite())ld.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||done)return;tx=e.clientX/innerWidth*2-1;if(!moving){moving=true;requestAnimationFrame(drift)}});
+/* old browsers have no .finished, and need both ends of a movement */
+const over=a=>a.finished||new Promise(r=>a.onfinish=r);
 const end=()=>{ld.classList.add('gone');setTimeout(()=>ld.textContent='',600)};
 btn.addEventListener('click',async()=>{if(done||!ready)return;done=true;audio.start();
  const body=document.body,hp=$('#hero .photo');body.classList.remove('lock');toTop();
@@ -1116,12 +1242,12 @@ btn.addEventListener('click',async()=>{if(done||!ready)return;done=true;audio.st
  l.animate([{transform:'none'},{transform:'translateX(-110%)'}],o);r.animate([{transform:'none'},{transform:'translateX(110%)'}],o);
  me.animate([{transform:`translate(${m}px,0) scale(1)`},{transform:`translate(${h.left-L}px,${h.top-a.top}px) scale(${h.height/a.height})`}],o);
  const k=H/b.height*1.02,dy=H/2-(b.top+b.height/2);
- await band.animate([{transform:'none'},{transform:`translateY(${dy}px) scaleY(${k})`}],o).finished;
+ await over(band.animate([{transform:'none'},{transform:`translateY(${dy}px) scaleY(${k})`}],o));
  ld.classList.add('clear');hp.style.opacity=1;
  setTimeout(()=>body.classList.add('go'),260);
- await wipe.animate([{transform:'none'},{transform:'translateY(-102%)'}],{duration:950,easing:fly,fill:'forwards'}).finished;
+ await over(wipe.animate([{transform:'none'},{transform:'translateY(-102%)'}],{duration:950,easing:fly,fill:'forwards'}));
  end();setTimeout(()=>{hp.style.transform=hp.style.opacity='';requestAnimationFrame(()=>hp.style.transition='')},700)});
-addEventListener('keydown',e=>{if(!done&&ready&&e.key==='Enter'){e.preventDefault();btn.click()}})}
+addEventListener('keydown',e=>{if(!done&&ready&&(e.key==='Enter'||e.keyCode===13)){e.preventDefault();btn.click()}})}
 
 /* ---- background music: fades in and out, rests while the tab is hidden ---- */
 const audio={el:null,on:true,raf:0,vol:.8,v:0,ctx:null,gain:null,
@@ -1137,31 +1263,31 @@ $('#sound').addEventListener('click',()=>{audio.toggle();$$('#sound b').forEach(
 
 /* ---- cursor + reveal ---- */
 const cur=$('#cur'),rvs=$$('.rv');
-let mx=-500,my=-500,cx=-500,cy=-500,r=0,tr=7,hov=null,touch=false,tapT=0,last=performance.now(),seen=false,sweep=null,sweepTo=null;
+let mx=-500,my=-500,cx=-500,cy=-500,r=0,tr=7,hov=null,touch=false,away=false,tapT=0,last=0,awake=false,seen=false,sweep=null,sweepTo=null;
 const pick=()=>{const el=document.elementFromPoint(mx,my);hov=el&&el.closest('.row,.rv,a,button')};
-addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;touch=false;mx=e.clientX;my=e.clientY;if(!seen){cx=mx;cy=my;seen=true}pick()},{passive:true});
-addEventListener('scroll',()=>{if(seen&&!touch)pick()},{passive:true});
-document.addEventListener('pointerleave',e=>{if(e.pointerType==='touch')return;hov=null;tr=0});
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;touch=away=false;mx=e.clientX;my=e.clientY;if(!seen){cx=mx;cy=my;seen=true}pick();wake()},{passive:true});
+addEventListener('scroll',()=>{if(seen&&!touch){pick();wake()}else if(r>0)wake()},{passive:true});addEventListener('resize',()=>wake());
+document.addEventListener('pointerleave',e=>{if(e.pointerType==='touch')return;hov=null;tr=0;away=true;wake()});
 /* fingers: hold (or slide sideways) on a text to get the ball, then move it anywhere. It leaves with the finger.
    A finger that moves up or down straight away is scrolling, and the ball keeps out of it. */
 let held=null,quick=false;
-const letGo=()=>{if(!held)return;clearTimeout(held.a);clearTimeout(held.b);clearTimeout(held.k);if(held.on)tapT=performance.now();held=null};
-addEventListener('touchstart',()=>{touch=true;if(sweep){sweep=null;hov=null;quick=true}},{passive:true});
+const letGo=()=>{if(!held)return;clearTimeout(held.a);clearTimeout(held.b);clearTimeout(held.k);if(held.on)tapT=performance.now();held=null;wake()};
+addEventListener('touchstart',()=>{touch=true;wake();if(sweep){sweep=null;hov=null;quick=true}},{passive:true});
 for(const el of rvs){
   el.addEventListener('touchstart',e=>{letGo();if(e.touches.length>1||e.target.closest('a,button')||performance.now()-scrollT<120)return;
     const p=e.touches[0],h=held={x:p.clientX,y:p.clientY,on:false,lock:false};
-    h.show=()=>{if(h.on)return;h.on=true;h.k=setTimeout(()=>document.documentElement.classList.add('knows'),500);quick=true;if(r<1){cx=mx;cy=my}cur.classList.add('tap')};
+    h.show=()=>{if(h.on)return;h.on=true;h.k=setTimeout(()=>document.documentElement.classList.add('knows'),500);quick=true;if(r<1){cx=mx;cy=my}cur.classList.add('tap');wake()};
     mx=h.x;my=h.y;h.a=setTimeout(h.show,85);h.b=setTimeout(()=>{h.lock=true},150)},{passive:true});
   el.addEventListener('touchmove',e=>{const h=held;if(!h)return;if(e.touches.length>1||!e.cancelable)return letGo();
     const p=e.touches[0],dx=Math.abs(p.clientX-h.x),dy=Math.abs(p.clientY-h.y);
     if(!h.lock){if(dx>4&&dx>dy)h.lock=true;else if(dy>7)return letGo()}
-    mx=p.clientX;my=p.clientY;if(h.lock){h.show();e.preventDefault()}},{passive:false});
+    mx=p.clientX;my=p.clientY;if(h.lock){h.show();e.preventDefault();wake()}},{passive:false});
   el.addEventListener('touchend',e=>{if(held&&held.lock&&e.cancelable)e.preventDefault();letGo()});
   el.addEventListener('touchcancel',letGo)}
-const big=()=>Math.min(190,Math.max(120,innerWidth*.115));
+const big=()=>innerWidth>=2200?innerWidth*.095:Math.min(190,Math.max(120,innerWidth*.115));
 /* touch: a small ball marks each text that hides another. The first time a text comes to rest, the ball runs out over it and back */
 if(coarse){
-  const wakeUp=()=>{if(typeof wake==='function')wake()},root=document.documentElement;
+  const wakeUp=()=>wake(),root=document.documentElement;
   const go=(el,ask)=>{if(sweep||held||!ask&&(plain()||performance.now()-tapT<2500))return false;const h=el.hint.lastChild.getBoundingClientRect();
     touch=true;quick=false;hov=el;cur.classList.add('tap');el.swept=true;sweep={el,t:performance.now(),y:scrollY,x0:h.left+h.width/2,y0:h.top+h.height/2,full:!!el.closest('#hero,#motto')};wakeUp();return true};sweepTo=go;
   const texts=rvs.filter((el,i)=>!el.matches('.item')||!rvs[i-1].matches('.item'));
@@ -1171,30 +1297,31 @@ if(coarse){
     if(el.swept)return;if(e.isIntersecting){want=el;clearTimeout(settleT);settleT=setTimeout(settle,180)}else if(want===el)want=null}),{rootMargin:'-22% 0px -26% 0px',threshold:.5});
   $('#start').addEventListener('click',()=>{setTimeout(()=>texts.forEach(x=>{if(x!==texts[0])sio.observe(x)}),1500);
     setTimeout(()=>{if(scrollY<80)go(texts[0]);sio.observe(texts[0])},4200)})}
-let idle=false;
+const alts=rvs.map(el=>({el,a:el.querySelector(':scope>.alt'),cut:0})).filter(x=>x.a);
+/* the ball only works while something moves: it wakes on a pointer, a finger or a scroll, and sleeps when it has arrived */
+const wake=()=>{if(!awake){awake=true;last=0;requestAnimationFrame(loop)}};
 const loop=t=>{
-  const dt=Math.min(64,t-last);last=t;
+  const dt=last?Math.min(64,Math.max(0,t-last)):16.67;last=t;
   const fast=touch&&quick,kp=1-Math.pow(fast?.3:.84,dt/16.67),kr=1-Math.pow(fast?(held?.72:.55):.88,dt/16.67);
   if(sweep){const k=(t-sweep.t)/(sweep.full?2600:1900),b=sweep.el.getBoundingClientRect(),io=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
     if(k>=1){sweep=null;hov=null;tr=0}
     else if(sweep.full){const e=io(k);mx=b.left+b.width*(.95-.8*e);my=b.top+b.height*(.12+.76*e);if(k<.05){cx=mx;cy=my}tr=k<.8?big():0}
     else{const e=io(1-Math.abs(2*k-1)),h=b.height;mx=sweep.x0-(sweep.x0-b.left)*.62*e;my=sweep.y0+(b.top-sweep.y0+Math.min(h*.5,90))*Math.min(1,e*1.5);if(k<.03){cx=mx;cy=my}tr=k<.78?64:0}}
   else if(touch){tr=held&&held.on?big():0}
-  else if(!seen)tr=0;
+  else if(!seen||away)tr=0;
   else if(!hov)tr=7;
   else if(hov.classList.contains('row'))tr=0;
   else if(hov.classList.contains('rv'))tr=big();
   else tr=22;
   cx+=(mx-cx)*kp;cy+=(my-cy)*kp;r+=(tr-r)*kr;if(Math.abs(tr-r)<.05)r=tr;
-  if(r<1&&idle&&coarse){if(r){r=0;cur.style.transform='scale(0)'}requestAnimationFrame(loop);return}
-  cur.style.transform=`translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0) scale(${(r/200).toFixed(4)})`;
-  if(r<1&&idle){requestAnimationFrame(loop);return}idle=r<1;
-  for(const el of rvs){const a=el.querySelector(':scope>.alt');if(!a)continue;const b=el.getBoundingClientRect();
-    if(r<1||b.bottom<-300||b.top>innerHeight+300){if(a.cut!==0){a.cut=0;a.style.clipPath='circle(0 at 0 0)'}continue}
-    a.cut=1;
-    a.style.clipPath=`circle(${r.toFixed(2)}px at ${(cx-b.left).toFixed(2)}px ${(cy-b.top).toFixed(2)}px)`}
-  requestAnimationFrame(loop)};
-requestAnimationFrame(loop);
+  const there=Math.abs(mx-cx)<.1&&Math.abs(my-cy)<.1;if(there){cx=mx;cy=my}
+  cur.style.transform=r<.5?'scale(0)':`translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0) scale(${(r/200).toFixed(4)})`;
+  /* first measure everything, then change everything. Only the texts the ball touches are changed */
+  const todo=[];
+  for(const x of alts){let cut=0;if(r>=1){const b=x.el.getBoundingClientRect();if(cx+r>b.left-60&&cx-r<b.right+60&&cy+r>b.top-60&&cy-r<b.bottom+60)cut=`circle(${r.toFixed(2)}px at ${(cx-b.left).toFixed(2)}px ${(cy-b.top).toFixed(2)}px)`}
+    if(cut!==x.cut)todo.push([x,cut])}
+  for(const [x,cut] of todo){x.cut=cut;x.a.style.clipPath=cut||'circle(0 at 0 0)'}
+  if(sweep||r!==tr||r>0&&!there)requestAnimationFrame(loop);else awake=false};
 
 /* ---- scroll: fill text, parallax, nav ---- */
 const lines=$$('.fill .base .ln'),photo=$('#hero .photo'),heroIn=$('#hero .inner'),navs=$$('nav a'),secs=$$('[data-s]');
@@ -1211,34 +1338,37 @@ navs.forEach(a=>a.addEventListener('click',e=>{
   const way=Math.abs(el.getBoundingClientRect().top),jump=()=>{el.scrollIntoView({behavior:'instant'});el.tabIndex=-1;el.focus({preventScroll:true})};
   clearTimeout(goT);const after=ms=>{goT=setTimeout(()=>{if(going===id)land()},ms)};
   if(!coarse){el.scrollIntoView();after(1400);return}
-  if(plain()){jump();after(200);return}
+  if(plain()||!veil.getAnimations){jump();after(200);return}
   if(way<innerHeight*1.2){el.scrollIntoView({behavior:'smooth'});after(900);return}
   veil.getAnimations().forEach(x=>x.cancel());veil.style.visibility='visible';
   veil.animate([{opacity:0},{opacity:1}],{duration:170,easing:'ease-out',fill:'forwards'}).finished.then(()=>{jump();
     /* two frames so the new place is painted before it shows */
     requestAnimationFrame(()=>requestAnimationFrame(()=>{veil.animate([{opacity:1},{opacity:0}],{duration:380,easing:'ease-in-out',fill:'forwards'}).finished.then(()=>veil.style.visibility='',()=>{});after(300)}))},()=>{})}));
 /* touch screens: observers do the work, so nothing is measured or moved by script while the page scrolls */
-let scrollT=-1e4,want=null,settleT=0;
+let scrollT=-1e4,want=null,settleT=0,watched=false;
 const settle=()=>{if(want&&!want.swept&&!going&&sweepTo&&sweepTo(want))want=null};
-if(coarse){
+const watch=()=>{if(watched)return;watched=true;
   const lit=new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle('lit',e.isIntersecting||e.boundingClientRect.top<innerHeight*.5)},{rootMargin:'9999px 0px -26% 0px'});
   lines.forEach(l=>lit.observe(l));
   const nav=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)setAct(e.target.dataset.s)},{rootMargin:'-50% 0px -49% 0px'});
   secs.forEach(s=>nav.observe(s));
+  const see=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('see',e.isIntersecting)));$$('.site,.say').forEach(s=>see.observe(s));
+  $$('main img[loading=lazy]').forEach(i=>i.decoding='async')};
+addEventListener('lite',()=>{watch();photo.style.translate=''});if(isLite())watch();
+if(coarse){watch();
   let rowT=0;const mid=new Set(),rio=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?mid.add(e.target):mid.delete(e.target);
     clearTimeout(rowT);rowT=setTimeout(()=>{const o=[...mid].pop()||null;if(o===autoRow)return;autoRow=o;rowEls.forEach(w=>w.classList.toggle('open',w===o))},130)},{rootMargin:'-45% 0px -54% 0px'});
-  rowEls.forEach(r=>rio.observe(r));
-  const see=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('see',e.isIntersecting)));$$('.site,.say').forEach(s=>see.observe(s));
-  $$('main img[loading=lazy]').forEach(i=>i.decoding='async')}
+  rowEls.forEach(r=>rio.observe(r))}
 const onScroll=()=>{tick=0;
   if(coarse){const y=scrollY;scrollT=performance.now();clearTimeout(settleT);settleT=setTimeout(settle,180);
     if(sweep&&Math.abs(y-sweep.y)>60){sweep=null;hov=null}
     if(Math.abs(y-lastY)>8){$('#theme').classList.toggle('hid',y>lastY&&y>120);lastY=y}
     return}
-  const h=innerHeight;
-  for(const l of lines){const b=l.getBoundingClientRect();const v=Math.min(1,Math.max(0,(h*.85-b.top)/(h*.35)));const p=(v*100).toFixed(1)+'%';if(l.p!==p){l.p=p;l.style.setProperty('--p',p)}}
-  const y=scrollY;photo.style.translate=`0 ${y*.25}px`;
-  let cur='about';for(const s of secs){if(s.getBoundingClientRect().top<h*.5)cur=s.dataset.s}
+  if(isLite())return;
+  const h=innerHeight,y=scrollY;let cur='about';
+  const tops=lines.map(l=>l.getBoundingClientRect().top);for(const s of secs){if(s.getBoundingClientRect().top<h*.5)cur=s.dataset.s}
+  lines.forEach((l,i)=>{const p=(Math.min(1,Math.max(0,(h*.85-tops[i])/(h*.35)))*100).toFixed(1)+'%';if(l.p!==p){l.p=p;l.style.setProperty('--p',p)}});
+  if(y<h*1.2)photo.style.translate=`0 ${y*.25}px`;
   setAct(cur);
   if(Math.abs(y-lastY)>6){lastY=y}
 };
@@ -1261,13 +1391,13 @@ const setMode=l=>{if(l)root.dataset.mode='light';else delete root.dataset.mode;t
 const files=new Map();
 const asData=u=>{if(!files.has(u))files.set(u,fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)})).catch(()=>{files.delete(u);return ''}));return files.get(u)};
 const FONTS=[['League Spartan','media/fonts/league-spartan.woff2'],['Nunito Sans','media/fonts/nunito-sans.woff2']];
-const warm=()=>{FONTS.forEach(f=>asData(f[1]));asData('me.webp');setTimeout(kit,600);if(!coarse)$$('#logos img').reduce((p,i)=>p.then(()=>asData(i.getAttribute('src'))),Promise.resolve())};
+const warm=()=>{if(isLite())return;FONTS.forEach(f=>asData(f[1]));asData('me.webp');setTimeout(kit,600);if(!coarse)$$('#logos img').reduce((p,i)=>p.then(()=>asData(i.getAttribute('src'))),Promise.resolve())};
 $('#start').addEventListener('click',()=>setTimeout(warm,1800));
 
 /* picture of what is on screen now, always in the dark theme */
 const darkPicture=async(W,H,dpr)=>{
-  const NS='http://www.w3.org/1999/xhtml',body=document.createElementNS(NS,'body'),wait=[];body.className='go';
-  body.style.cssText=`position:relative;width:${W}px;height:${H}px;overflow:hidden;background:${DARK[0]}`;
+  const NS='http://www.w3.org/1999/xhtml',body=document.createElementNS(NS,'body'),wait=[];body.className='go '+root.className;
+  body.style.cssText=`--n:${root.style.getPropertyValue('--n')};position:relative;width:${W}px;height:${H}px;overflow:hidden;background:${DARK[0]}`;
   const put=(el,fixed)=>{const b=el.getBoundingClientRect();if(b.bottom<-40||b.top>H+40||!b.width||getComputedStyle(el).display==='none')return;
     const c=el.cloneNode(true),src=[...el.querySelectorAll('img,video,canvas')],dst=[...c.querySelectorAll('img,video,canvas')],off=[];
     const walk=(o,k)=>{for(let i=0;i<o.children.length;i++){const x=o.children[i],r=x.getBoundingClientRect();if(!r.height||x.ownerSVGElement)continue;if(r.bottom<-60||r.top>H+60){if(x.children.length)off.push([k.children[i],x.offsetHeight,x.offsetWidth])}else walk(x,k.children[i])}};walk(el,c);
@@ -1345,11 +1475,13 @@ const genieFrame=(g,pic,W,H,dpr,bx,by,q)=>{
 let shot=null;
 const shoot=()=>{const W=root.clientWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1),key=[W,H,scrollX,scrollY].join();
   if(!shot||shot.key!==key||performance.now()-shot.t>4000)shot={key,W,H,dpr,t:performance.now(),pic:darkPicture(W,H,dpr).catch(()=>null)};return shot};
-tb.addEventListener('pointerdown',()=>{if(!swapping){kit();shoot()}});
+tb.addEventListener('pointerdown',()=>{if(!swapping&&!isLite()){kit();shoot()}});
 
 tb.addEventListener('click',async()=>{if(swapping)return;swapping=true;
   const toLight=!isLight(),done=()=>{root.classList.remove('swap');swapping=false};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){root.classList.add('swap');setMode(toLight);setTimeout(done,60);return}
+  if(isLite()){const v=document.createElement('div');v.id='dim';v.style.background=(toLight?LIGHT:DARK)[0];document.body.appendChild(v);v.getBoundingClientRect();v.style.opacity=1;
+    setTimeout(()=>{root.classList.add('swap');v.style.setProperty('transition','none','important');setMode(toLight);requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.removeProperty('transition');root.classList.remove('swap');v.style.opacity=0;setTimeout(()=>{v.remove();swapping=false},260)}))},260);return}
   tb.classList.add('on');
   const {W,H,dpr,pic:job}=shoot(),b=tb.getBoundingClientRect(),bx=b.left+tb.offsetWidth/2,by=b.top+tb.offsetHeight/2;
   const pic=await Promise.race([job,new Promise(r=>setTimeout(r,2500,null))]);root.classList.add('swap');
@@ -1372,18 +1504,55 @@ tb.addEventListener('click',async()=>{if(swapping)return;swapping=true;
 const gc=$('#globe'),gx=gc.getContext('2d');const pts=[];
 for(let i=0;i<900;i++){const y=1-(i/899)*2,rad=Math.sqrt(1-y*y),th=i*2.39996;const lat=Math.asin(y),lon=th%(Math.PI*2);
   const land=Math.sin(lon*3+1)*Math.cos(lat*4)+Math.sin(lon*5-lat*2)*.6>.2;pts.push([Math.cos(th)*rad,y,Math.sin(th)*rad,land])}
-let rot=0;const drawG=()=>{const dp=Math.min(coarse?1.5:2,devicePixelRatio),w=gc.width=gc.clientWidth*dp,h=gc.height=w;const R=w*.44;gx.clearRect(0,0,w,h);
+let rot=0;const drawG=()=>{const dp=Math.min(coarse?1.5:2,devicePixelRatio),w=Math.round(gc.clientWidth*dp),h=w;if(gc.width!==w)gc.width=gc.height=w;const R=w*.44;gx.clearRect(0,0,w,h);
   const grd=gx.createRadialGradient(w*.38,h*.35,R*.1,w/2,h/2,R);grd.addColorStop(0,gc1);grd.addColorStop(1,gc2);gx.fillStyle=grd;gx.beginPath();gx.arc(w/2,h/2,R,0,7);gx.fill();
   const c=Math.cos(rot),s=Math.sin(rot);
   for(const [x,y,z,land] of pts){const X=x*c-z*s,Z=x*s+z*c;if(Z<0)continue;gx.globalAlpha=(land?.9:.18)*(.3+Z*.7);gx.fillStyle=land?gDot:gSea;gx.beginPath();gx.arc(w/2+X*R,h/2-y*R,(land?2.2:1.4)*dp,0,7);gx.fill()}
   gx.globalAlpha=1;gx.strokeStyle=gRing;gx.lineWidth=1.5*dp;gx.beginPath();gx.ellipse(w/2,h/2,R*1.12,R*.28,-.35,0,7);gx.stroke()};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let gSee=false,gT=0;new IntersectionObserver(es=>gSee=es[es.length-1].isIntersecting).observe(gc);
+let gSee=false,gT=0,gOn=false;new IntersectionObserver(es=>{gSee=es[es.length-1].isIntersecting;if(gSee&&!gOn&&!reduce&&!isLite()){gOn=true;requestAnimationFrame(anim)}}).observe(gc);
 const anim=t=>{
-  if(gSee&&!swapping&&(!coarse||t-scrollT>150&&t-gT>32)){rot+=coarse?.006:.003;gT=t;drawG()}
-  if(!reduce)requestAnimationFrame(anim)};
-drawG();if(!reduce)requestAnimationFrame(anim);
+  if(!gSee||isLite()){gOn=false;return}
+  if(!swapping&&(!coarse||t-scrollT>150&&t-gT>32)){rot+=coarse?.006:.003;gT=t;drawG()}
+  requestAnimationFrame(anim)};
+drawG();addEventListener('resize',drawG);
 }
+</script>
+<script id="tv-keys">
+/* TV remote: the arrows move an orange frame between links and buttons, and scroll where there is nothing to choose. OK opens. */
+if(document.documentElement.classList.contains('tv')){
+let at=null;const H=()=>innerHeight,W=()=>innerWidth;
+const list=()=>[...document.querySelectorAll('a[href],button,.row[tabindex],.grab,input')].filter(e=>{if(e.disabled||e.closest('[hidden],[aria-hidden=true]')||e.closest('#loader'))return false;const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&getComputedStyle(e).visibility!=='hidden'});
+const seen=b=>b.bottom>8&&b.top<H()-8;
+const fixed=e=>{const f=e.closest('header,.side,#theme');return !!f&&getComputedStyle(f).position==='fixed'};
+const go=(e,side)=>{at=e;e.focus({preventScroll:true});if(fixed(e))return;const b=e.getBoundingClientRect(),strip=e.closest('.reels,.smg');
+ if(!side||b.top<H()*.12||b.bottom>H()*.88)scrollBy({top:b.height>H()*.7?b.top-H()*.14:b.top+b.height/2-H()/2,behavior:'smooth'});
+ if(strip){const s=strip.getBoundingClientRect(),card=[...strip.children].find(c=>c.contains(e)).getBoundingClientRect();if(card.left<s.left-4||card.right>s.right+4)strip.scrollBy({left:card.left-s.left-parseFloat(getComputedStyle(strip).paddingLeft),behavior:'smooth'})}};
+addEventListener('keydown',e=>{
+ const k=e.keyCode,d={37:[-1,0],38:[0,-1],39:[1,0],40:[0,1]}[k];
+ if(document.querySelector('body.lock')){if(k!==13&&!d)return;const s=document.querySelector('#start');if(s)s.focus();return}
+ if(!d||e.ctrlKey||e.altKey||e.metaKey)return;
+ const el=document.activeElement;
+ if(!d[1]&&el&&el.matches('input,.grab'))return;
+ e.preventDefault();e.stopPropagation();
+ let from=el&&el!==document.body&&el.isConnected?el:at&&at.isConnected?at:null,b=from&&from.getBoundingClientRect();
+ if(!b||!seen(b)&&!fixed(from)){from=null;b=d[1]>0?{left:W()*.08,right:W()*.5,top:0,bottom:0}:d[1]<0?{left:W()*.08,right:W()*.5,top:H(),bottom:H()}:{left:W()/2,right:W()/2,top:H()/2,bottom:H()/2}}
+ let best=null,cost=1/0;const top=document.documentElement,edge=d[1]>0?scrollY+H()>top.scrollHeight-4:scrollY<4;
+ for(const c of list()){if(c===from)continue;const r=c.getBoundingClientRect(),f=fixed(c);
+  if(f&&d[1]&&!(from&&fixed(from)))continue; /* the corner buttons are reached sideways */
+  if(!f&&!seen(r)&&!d[1]&&!c.closest('.reels,.smg'))continue;
+  const gap=d[1]>0?r.top-b.bottom:d[1]<0?b.top-r.bottom:d[0]>0?r.left-b.right:b.left-r.right;if(gap<-6)continue;
+  if(d[1]&&!edge&&gap>H()*.62)continue;
+  const off=d[1]?Math.max(0,r.left-b.right,b.left-r.right):Math.max(0,r.top-b.bottom,b.top-r.bottom);
+  if(!d[1]&&off>H()*.5&&!f)continue;
+  const v=Math.max(0,gap)+off*(d[1]?.6:3)+(f?W():0);if(v<cost){cost=v;best=c}}
+ if(!d[1]&&(!best||fixed(best))){ /* a sideways strip in the middle of the screen moves with left and right */
+  const t=[...document.querySelectorAll('.reels,.smg,.pan,.row:not([tabindex])')].find(x=>{const q=x.getBoundingClientRect();return q.height&&q.top<H()*.6&&q.bottom>H()*.4&&(d[0]>0?x.scrollLeft+x.clientWidth<x.scrollWidth-4:x.scrollLeft>4)});
+  if(t){t.scrollBy({left:d[0]*W()*.45,behavior:'smooth'});return}}
+ if(best)go(best,!d[1]);
+ else if(d[1])scrollBy({top:d[1]*H()*.6,behavior:'smooth'});
+},true);
+const s=document.querySelector('#start');if(s){const t=setInterval(()=>{if(s.classList.contains('on')){clearInterval(t);s.focus({preventScroll:true})}},200)}}
 </script>
 </body>
 </html>
