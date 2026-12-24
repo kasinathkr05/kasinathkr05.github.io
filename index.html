@@ -520,13 +520,15 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
 @media(max-width:720px) and (max-height:590px){#hero{padding-top:calc(var(--sh,1svh)*13.5)}#hero h1{font-size:min(16.4vw,calc(var(--sh,1svh)*9.5))}#hero .photo{height:calc(var(--sh,1svh)*56)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.ch{transform:none;opacity:1}.logos li{opacity:1;transform:none}html{scroll-behavior:auto}}
 </style>
-<style id="guard">img,video{-webkit-touch-callout:none;-webkit-user-drag:none}</style>
+<style id="guard">img,video{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-user-select:none;user-select:none}a[href^="mailto:"],a[href^="tel:"],input,textarea{-webkit-user-select:text;user-select:text}@media print{html{display:none!important}}</style>
 <script id="guard-js">
-/* the page refuses to run inside another site, and casual copying is blocked. Links keep their own menu */
+/* the page refuses to run inside another site, and casual copying is blocked. Only the email and phone number can be copied */
 if(self!==top)document.documentElement.style.display='none';
-addEventListener('contextmenu',e=>{const t=e.target;if(t.closest&&t.closest('a')&&!t.closest('img,video'))return;e.preventDefault()});
-addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('img,video'))e.preventDefault()});
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&/^Key[US]$/.test(e.code))e.preventDefault()});
+{const no=e=>e.preventDefault(),open=n=>{n=n&&(n.closest?n:n.parentElement);return !!(n&&n.closest('a[href^="mailto:"],a[href^="tel:"],input,textarea'))};
+addEventListener('contextmenu',no);
+addEventListener('dragstart',no);
+for(const n of ['copy','cut'])addEventListener(n,e=>{const s=getSelection();if(!open(e.target)&&!(open(s.anchorNode)&&open(s.focusNode)))no(e)});
+addEventListener('keydown',e=>{const k=e.code,m=e.ctrlKey||e.metaKey;if(k==='F12'||m&&/^Key[USP]$/.test(k)||m&&(e.shiftKey||e.altKey)&&/^Key[IJCK]$/.test(k))no(e)},true)}
 </script>
 </head>
 <body class="lock">

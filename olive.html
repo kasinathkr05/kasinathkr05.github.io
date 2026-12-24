@@ -80,13 +80,15 @@ footer{text-align:center;padding:clamp(90px,10vw,150px) var(--pad) 60px;backgrou
 .world{--k:.62}}
 @media(max-width:374px){.lp{--z:.7}}@media(min-width:821px){.tabw{flex:1}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before{transition:none!important;animation:none!important}}
-</style><style id="guard">img,video{-webkit-touch-callout:none;-webkit-user-drag:none}</style>
+</style><style id="guard">img,video{-webkit-touch-callout:none;-webkit-user-drag:none}body{-webkit-user-select:none;user-select:none}a[href^="mailto:"],a[href^="tel:"],input,textarea{-webkit-user-select:text;user-select:text}@media print{html{display:none!important}}</style>
 <script id="guard-js">
-/* the page refuses to run inside another site, and casual copying is blocked. Links keep their own menu */
+/* the page refuses to run inside another site, and casual copying is blocked. Only the email and phone number can be copied */
 if(self!==top)document.documentElement.style.display='none';
-addEventListener('contextmenu',e=>{const t=e.target;if(t.closest&&t.closest('a')&&!t.closest('img,video'))return;e.preventDefault()});
-addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('img,video'))e.preventDefault()});
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&/^Key[US]$/.test(e.code))e.preventDefault()});
+{const no=e=>e.preventDefault(),open=n=>{n=n&&(n.closest?n:n.parentElement);return !!(n&&n.closest('a[href^="mailto:"],a[href^="tel:"],input,textarea'))};
+addEventListener('contextmenu',no);
+addEventListener('dragstart',no);
+for(const n of ['copy','cut'])addEventListener(n,e=>{const s=getSelection();if(!open(e.target)&&!(open(s.anchorNode)&&open(s.focusNode)))no(e)});
+addEventListener('keydown',e=>{const k=e.code,m=e.ctrlKey||e.metaKey;if(k==='F12'||m&&/^Key[USP]$/.test(k)||m&&(e.shiftKey||e.altKey)&&/^Key[IJCK]$/.test(k))no(e)},true)}
 </script>
 </head><body>
 <header class="hero"><div class="wash " data-k="0" style="background:radial-gradient(48% 40% at 50% 54%,#f4b183 0,#8f4f42 50%,#0000 100%),linear-gradient(#8f4f42,#1f1217 78%,#0b0a09)"></div><div class="wash " data-k="1" style="background:radial-gradient(48% 40% at 50% 54%,#e2344f 0,#73101f 50%,#0000 100%),linear-gradient(#73101f,#1b0408 78%,#0b0a09)"></div><div class="wash on" data-k="2" style="background:radial-gradient(48% 40% at 50% 54%,#f0a03c 0,#8a3d0e 50%,#0000 100%),linear-gradient(#8a3d0e,#1c0c04 78%,#0b0a09)"></div><div class="wash " data-k="3" style="background:radial-gradient(48% 40% at 50% 54%,#86b84e 0,#23572e 50%,#0000 100%),linear-gradient(#23572e,#07150c 78%,#0b0a09)"></div>
