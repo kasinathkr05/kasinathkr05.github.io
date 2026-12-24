@@ -256,6 +256,36 @@ body.go .ch{transform:none;opacity:1}
 @media(max-width:1700px){.board{--kf:.84}}
 @media(max-width:720px){.board{--kf:.8}.case .top,.show.wide{grid-template-columns:1fr}.world{--k:.8}.board .bar .name,.board .bar .hint{display:none}.board .bar{justify-content:center;padding:10px}.board{border-radius:20px}.board .tabs{width:100%}.board .tabs button{flex:1}.board{margin-left:calc(var(--pad)*-1 + 8px);margin-right:calc(var(--pad)*-1 + 8px)}}
 
+/* ---------- what they said ---------- */
+.say{display:grid;grid-template-columns:clamp(210px,23vw,360px) minmax(0,1fr);grid-template-rows:1fr auto;column-gap:clamp(36px,6vw,110px);margin:clamp(28px,4vw,56px) 0 0}
+.say+.say{margin-top:clamp(72px,9vw,140px)}
+.say .ph{grid-row:1/3;position:relative;display:block;aspect-ratio:4/5;overflow:hidden;border-radius:20px;background:var(--line)}
+.say .ph img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.say .c{opacity:0;transition:opacity .7s ease}
+.say blockquote{margin:0;align-self:center}
+.say .qm{display:block;height:.42em;font:700 clamp(90px,9vw,150px)/.9 var(--disp);color:var(--acc);margin-left:-.05em}
+.say .big{font-size:clamp(26px,3.9vw,64px)}
+.say figcaption{align-self:end;padding-top:28px}
+.say figcaption a{display:inline-block}
+.say b{display:block;font:700 clamp(24px,2vw,32px)/1.1 var(--disp);letter-spacing:-.02em;transition:color .3s}
+.say figcaption span{display:block;margin-top:4px;opacity:.75}
+.say small{display:block;margin-top:2px;font-size:14px;font-weight:700}
+.say small i{font-style:normal;font-weight:400;opacity:.65;margin-left:12px}
+.say a:focus-visible{outline:2px solid var(--acc);outline-offset:6px}
+@media(hover:hover){.say:has(a:hover) .c{opacity:1}.say:has(a:hover) b{color:var(--acc)}}
+@media(hover:none){.say.see .c{opacity:1;transition-delay:.35s}}
+@media(max-width:720px){
+  .say{grid-template-columns:132px minmax(0,1fr);grid-template-rows:auto auto;column-gap:18px;margin-top:0}
+  .say+.say{margin-top:84px}
+  .say .ph{grid-area:1/1;border-radius:16px}
+  .say figcaption{grid-area:1/2;padding:0;align-self:end}
+  .say figcaption a{display:block;padding:10px 0 2px}
+  .say b{font-size:27px}.say figcaption span{font-size:14px;line-height:1.4}.say small{font-size:13.5px;margin-top:6px;overflow-wrap:anywhere}.say small i{display:block;margin:0}
+  .say blockquote{grid-area:2/1/3/3;margin-top:30px}
+  .say .qm{font-size:92px}
+  .say .big{font-size:min(7.4vw,40px)}
+}
+
 /* ---------- motto ---------- */
 #motto{text-align:center;padding-top:clamp(140px,22vh,240px);padding-bottom:clamp(120px,18vh,200px)}
 #motto h2{font-size:clamp(68px,13vw,210px)}
@@ -759,6 +789,58 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&/^Key[US]
     <ul class="logos" id="logos"></ul>
   </section>
 
+  <!-- TESTIMONIALS -->
+  <section id="said" class="block" data-s="work">
+    <p class="label">What they said</p>
+    <figure class="say">
+      <a class="ph" href="https://www.instagram.com/aswinthefilmer/" target="_blank" rel="noopener" aria-label="Aswin PS on Instagram">
+        <img src="media/people/aswin.webp" alt="Aswin PS" width="720" height="900" loading="lazy">
+        <img class="c" src="media/people/aswin-color.webp" alt="" width="720" height="900" loading="lazy">
+      </a>
+      <blockquote>
+        <span class="qm" aria-hidden="true">“</span>
+        <div class="big fill rv">
+          <div class="base">
+            <span class="ln">He has edited so many</span>
+            <span class="ln">of my videos, and the</span>
+            <span class="ln">work is always <strong>so good</strong></span>
+          </div>
+          <div class="alt" aria-hidden="true">
+            <span class="ln">I’ll send him many more.</span>
+            <span class="ln">This friendship has no</span>
+            <span class="ln">unsubscribe button</span>
+          </div>
+        </div>
+      </blockquote>
+      <figcaption><a href="https://www.instagram.com/aswinthefilmer/" target="_blank" rel="noopener"><b>Aswin PS</b><span>Aswin The Filmer, tech and lifestyle creator</span><small>@aswinthefilmer<i>479k followers</i></small></a></figcaption>
+    </figure>
+    <figure class="say">
+      <a class="ph" href="https://www.instagram.com/kochin_food_blogger/" target="_blank" rel="noopener" aria-label="Minar Majeed on Instagram">
+        <img src="media/people/minar.webp" alt="Minar Majeed" width="720" height="900" loading="lazy">
+        <img class="c" src="media/people/minar-color.webp" alt="" width="720" height="900" loading="lazy">
+      </a>
+      <blockquote>
+        <span class="qm" aria-hidden="true">“</span>
+        <div class="big fill rv">
+          <div class="base">
+            <span class="ln">I give him a lot of work</span>
+            <span class="ln">and bring him more from</span>
+            <span class="ln">big companies I know.</span>
+            <span class="ln">Clean, <strong>premium</strong> work,</span>
+            <span class="ln">every single time</span>
+          </div>
+          <div class="alt" aria-hidden="true">
+            <span class="ln">I found him first.</span>
+            <span class="ln">So everyone else,</span>
+            <span class="ln">please stand in line</span>
+            <span class="ln">behind his brother</span>
+          </div>
+        </div>
+      </blockquote>
+      <figcaption><a href="https://www.instagram.com/kochin_food_blogger/" target="_blank" rel="noopener"><b>Minar Majeed</b><span>Kochin Food Blogger</span><small>@kochin_food_blogger<i>188k followers</i></small></a></figcaption>
+    </figure>
+  </section>
+
   <!-- MOTTO -->
   <section id="motto" data-s="contact">
     <p class="label">My motto</p>
@@ -999,7 +1081,7 @@ const big=()=>Math.min(190,Math.max(120,innerWidth*.115));
 if(coarse&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
   const go=el=>{if(sweep||performance.now()-tapT<2500)return false;touch=true;hov=el;cur.classList.add('tap');el.swept=true;sweep={el,t:performance.now(),y:scrollY};return true};sweepTo=go;
   const sio=new IntersectionObserver(es=>es.forEach(e=>{if(e.target.swept)sio.unobserve(e.target);else if(e.isIntersecting){want=e.target;clearTimeout(settleT);settleT=setTimeout(settle,180)}else if(want===e.target)want=null}),{rootMargin:'-30% 0px -30% 0px',threshold:.6});
-  $('#start').addEventListener('click',()=>{setTimeout(()=>{if(scrollY<80)go($('#hero .rv'))},4200);sio.observe($('#motto .rv'))})}
+  $('#start').addEventListener('click',()=>{setTimeout(()=>{if(scrollY<80)go($('#hero .rv'))},4200);$$('#motto .rv,#said .rv').forEach(x=>sio.observe(x))})}
 let idle=false;
 const loop=t=>{
   const dt=Math.min(64,t-last);last=t;
@@ -1036,7 +1118,7 @@ if(coarse){
   let rowT=0;const mid=new Set(),rio=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?mid.add(e.target):mid.delete(e.target);
     clearTimeout(rowT);rowT=setTimeout(()=>{const o=[...mid].pop()||null;if(o===autoRow)return;autoRow=o;rowEls.forEach(w=>w.classList.toggle('open',w===o))},130)},{rootMargin:'-45% 0px -54% 0px'});
   rowEls.forEach(r=>rio.observe(r));
-  const see=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('see',e.isIntersecting)));$$('.site').forEach(s=>see.observe(s));
+  const see=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('see',e.isIntersecting)));$$('.site,.say').forEach(s=>see.observe(s));
   $$('main img[loading=lazy]').forEach(i=>i.decoding='async')}
 const onScroll=()=>{tick=0;
   if(coarse){const y=scrollY;scrollT=performance.now();clearTimeout(settleT);settleT=setTimeout(settle,180);
