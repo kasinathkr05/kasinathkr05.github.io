@@ -200,7 +200,7 @@ body.go .ch{transform:none;opacity:1}
 @media(max-width:620px){.smg{grid-template-columns:1fr;gap:44px}.glimpse{grid-template-columns:1fr}}
 
 /* ---------- websites ---------- */
-.sites{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,3.5vw,56px);margin-top:44px}
+.sites{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,2.4vw,40px);margin-top:44px}
 .site{display:block}.site .win{display:block;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px #0007,0 0 0 1px var(--line);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 [data-mode=light] .site .win{box-shadow:0 20px 50px #211c1733}
 .site .wb{display:flex;align-items:center;gap:7px;background:#26231f;color:#cfc5b4;padding:11px 14px}.site .wb i{width:10px;height:10px;border-radius:50%;background:#5b544b}.site .wb i:first-child{background:var(--acc)}
@@ -658,13 +658,17 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&/^Key[US]
         <h3 class="disp">Live<br><strong>Websites</strong></h3>
         <div>
           <div class="tags"><span>Web design</span><span>Development</span></div>
-          <p class="txt">A couple of the live sites I have built for growing brands. Click one to visit it.</p>
+          <p class="txt">A few of the live sites I have built for growing brands. Click one to visit it.</p>
         </div>
       </div>
       <div class="sites">
         <a class="site" href="https://www.beegumshahijas.com" target="_blank" rel="noopener">
           <span class="win"><span class="wb"><i></i><i></i><i></i><em>www.beegumshahijas.com</em></span><span class="vp"><img src="media/work/site-beegum-shahijas.webp" alt="Beegum Shahijas website" width="1372" height="1788" loading="lazy"></span></span>
           <b>Beegum Shahijas</b><span class="d">Online store for a Kozhikode food brand, with products, a cart and ordering.</span>
+        </a>
+        <a class="site" href="https://www.ilmoraislamic.com" target="_blank" rel="noopener">
+          <span class="win"><span class="wb"><i></i><i></i><i></i><em>www.ilmoraislamic.com</em></span><span class="vp"><img src="media/work/site-ilmora-islamic.webp" alt="Ilmora Islamic website" width="1366" height="2137" loading="lazy"></span></span>
+          <b>Ilmora Islamic</b><span class="d">An online Islamic school for children, with courses, trial sign-up and a login portal.</span>
         </a>
         <a class="site" href="https://www.crochemama.com" target="_blank" rel="noopener">
           <span class="win"><span class="wb"><i></i><i></i><i></i><em>www.crochemama.com</em></span><span class="vp"><img src="media/work/site-croche-mama.webp" alt="Croche Mama website" width="1372" height="1233" loading="lazy"></span></span>
@@ -816,7 +820,7 @@ const work=[
  ['Branding','Logos and identity systems that give small businesses a big-brand look.'],
  ['Posters','Print and digital posters for events, colleges and campaigns.'],
  ['Campaigns','Social media marketing for 15+ companies right now, like Kochin Food Blogger, Meenchatti and Croche Mama: content, creatives and strategy that turn scrollers into customers.'],
- ['Websites','Full-stack websites, fast and clean, with on-page SEO, like Beegum Shahijas and Croche Mama above.'],
+ ['Websites','Full-stack websites, fast and clean, with on-page SEO, like Beegum Shahijas, Ilmora Islamic and Croche Mama above.'],
  ['UI UX','App and website screens, user flows and prototypes, like the Kaash money app above.'],
  ['Coxdo Private Limited','Co-founded in May 2024 and ran until August 2026: web development, branding and digital solutions for growing businesses.']
 ];
@@ -878,6 +882,7 @@ const clients=[
  ["travel-centra", "Travel Centra"],
  ["delight-elegance", "Delight & Elegance Beauty Salon"],
  ["delisho", "Delisho"],
+ ["ilmora-islamic", "Ilmora Islamic"],
  ["learn-scape", "Learn Scape"],
  ["navarasa", "Navarasa"],
  ["red-stone", "RedStone"],
