@@ -384,8 +384,9 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
   .glimpse .disp{font-size:12.4vw;line-height:.95}
 
   /* experience */
-  .band{margin-top:96px;padding:56px var(--pad) 78vw}
-  .band .bgimg{inset:auto -12% 0 12%;height:88vw;opacity:.9}
+  .band{margin-top:56px;padding:44px var(--pad) calc(88vw + 22px)}
+  .band .bgimg{inset:auto -12% 0 12%;height:88vw;opacity:1;filter:brightness(.85)}
+  [data-mode=light] .band .bgimg{filter:none;opacity:.6}
   .tl .item,.tl .item .alt{grid-template-columns:76px 1fr;gap:16px;padding-top:24px;padding-bottom:24px}
   .tl .yr{font-size:18px}.tl .c{font-size:14px;line-height:1.45}
 
