@@ -317,6 +317,11 @@ body.go .ch{transform:none;opacity:1}
 .links a span+span{color:var(--acc)}
 .links small{display:block;padding:6px 0 0 22px;font-size:13px;opacity:.65}
 .info p{font-size:13px;opacity:.65;margin-bottom:4px}.info b{display:block;font-size:14px;margin-bottom:4px}.info a{display:block;font-size:15px;margin-bottom:26px}
+.wa{display:inline-flex;align-items:center;justify-content:center;gap:12px;margin-top:clamp(44px,6vh,64px);height:58px;padding:0 30px 0 24px;border-radius:29px;background:var(--acc);color:var(--on);font:700 17px/1 var(--sans);text-decoration:none;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.wa svg{width:25px;height:25px;fill:currentColor;flex:none}
+.wa:focus-visible{outline:2px solid var(--ink);outline-offset:4px}.wa:active{transform:scale(.97)}
+@media(hover:hover){.wa:hover{transform:translateY(-3px)}}
+@media(max-width:720px){.wa{display:flex;margin-top:8px}}
 footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;opacity:.6;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
 /* ---------- light theme + switch ---------- */
@@ -878,6 +883,7 @@ addEventListener('keydown',e=>{const k=e.code,m=e.ctrlKey||e.metaKey;if(k==='F12
         <b>Phone</b><p>Unless I am rendering</p><a href="tel:+919746991153">+91 97469 91153</a>
       </div>
     </div>
+    <a class="wa" href="https://wa.me/919746991153?text=Hi%20Kasinath%2C%20I%20have%20a%20project" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.3 15.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 0 1 12 3.800ZM8.500 7.300c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.100s.9 2.500 1 2.600c.1.200 1.800 2.800 4.400 3.800 2.200.900 2.600.700 3.100.600.500 0 1.500-.600 1.700-1.200.200-.600.200-1.100.200-1.200-.1-.1-.3-.2-.5-.3l-1.700-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.100-.4-2-1.300-.8-.7-1.300-1.500-1.400-1.800-.1-.2 0-.4.1-.5l.4-.5.300-.4v-.4l-.8-1.900c-.2-.5-.4-.4-.6-.4Z"/></svg>Chat on WhatsApp</a>
   </section>
   <footer><span>© 2026 Kasinath K.R</span><span>Kottayam, Kerala</span></footer>
 </main>
