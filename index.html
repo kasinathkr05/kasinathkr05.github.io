@@ -452,7 +452,7 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
   .site .vp{container-type:size}
   .site .vp img{will-change:transform;animation:peek2 14s ease-in-out infinite alternate paused}
   .site.see .vp img{animation-play-state:running}
-  .eq i{will-change:transform}
+  .eq i,.rv>.alt{will-change:transform}
 }
 @keyframes peek2{0%,18%{transform:none}82%,100%{transform:translateY(calc(100cqh - 100%))}}
 @media(max-width:720px){
@@ -1035,7 +1035,7 @@ addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(onScroll)},{p
 
 /* ---- light / dark switch ----
    The dark page is the genie and the button is the lamp. A picture of the dark page is drawn
-   on a canvas one thin row at a time, so it really bends as it flows in or out of the button. */
+   on a canvas by the graphics chip, so it really bends as it flows in or out of the button. */
 const root=document.documentElement,tb=$('#theme');let gc1,gc2,gDot,gSea,gRing,swapping=false;
 /* colors the scripts paint with: page, globe light, globe dark, land, sea, ring. A theme block can replace them with --pal-dark and --pal-light */
 const pal=(n,d)=>(getComputedStyle(root).getPropertyValue(n).trim()||d).split(',').map(c=>c.trim());
@@ -1050,7 +1050,7 @@ const setMode=l=>{if(l)root.dataset.mode='light';else delete root.dataset.mode;t
 const files=new Map();
 const asData=u=>{if(!files.has(u))files.set(u,fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)})).catch(()=>{files.delete(u);return ''}));return files.get(u)};
 const FONTS=[['League Spartan','media/fonts/league-spartan.woff2'],['Nunito Sans','media/fonts/nunito-sans.woff2']];
-const warm=()=>{FONTS.forEach(f=>asData(f[1]));asData('me.webp');if(!coarse)$$('#logos img').reduce((p,i)=>p.then(()=>asData(i.getAttribute('src'))),Promise.resolve())};
+const warm=()=>{FONTS.forEach(f=>asData(f[1]));asData('me.webp');setTimeout(kit,600);if(!coarse)$$('#logos img').reduce((p,i)=>p.then(()=>asData(i.getAttribute('src'))),Promise.resolve())};
 $('#start').addEventListener('click',()=>setTimeout(warm,1800));
 
 /* picture of what is on screen now, always in the dark theme */
@@ -1058,62 +1058,104 @@ const darkPicture=async(W,H,dpr)=>{
   const NS='http://www.w3.org/1999/xhtml',body=document.createElementNS(NS,'body'),wait=[];body.className='go';
   body.style.cssText=`position:relative;width:${W}px;height:${H}px;overflow:hidden;background:${DARK[0]}`;
   const put=(el,fixed)=>{const b=el.getBoundingClientRect();if(b.bottom<-40||b.top>H+40||!b.width||getComputedStyle(el).display==='none')return;
-    const c=el.cloneNode(true),src=[...el.querySelectorAll('img,video,canvas')],dst=[...c.querySelectorAll('img,video,canvas')];
+    const c=el.cloneNode(true),src=[...el.querySelectorAll('img,video,canvas')],dst=[...c.querySelectorAll('img,video,canvas')],off=[];
+    const walk=(o,k)=>{for(let i=0;i<o.children.length;i++){const x=o.children[i],r=x.getBoundingClientRect();if(!r.height||x.ownerSVGElement)continue;if(r.bottom<-60||r.top>H+60){if(x.children.length)off.push([k.children[i],x.offsetHeight,x.offsetWidth])}else walk(x,k.children[i])}};walk(el,c);
     src.forEach((s,i)=>{const d=dst[i],r=s.getBoundingClientRect();
       if(s.tagName==='IMG'){d.removeAttribute('loading');d.removeAttribute('srcset');const u=s.getAttribute('src');d.removeAttribute('src');if(r.bottom>-40&&r.top<H+40)wait.push(asData(u).then(x=>{if(x)d.src=x}))}
       else{const im=document.createElementNS(NS,'img');im.id=s.id;im.style.cssText='width:100%;height:100%;display:block;object-fit:cover';
-        try{let cv=s;if(s.tagName==='VIDEO'){cv=document.createElement('canvas');cv.width=s.videoWidth||9;cv.height=s.videoHeight||16;cv.getContext('2d').drawImage(s,0,0)}else im.style.cssText='';
+        try{let cv=s;if(s.tagName==='VIDEO'&&s.readyState<2&&s.poster){if(r.bottom>-40&&r.top<H+40)wait.push(asData(s.getAttribute('poster')).then(x=>{im.src=x}));d.replaceWith(im);return}if(s.tagName==='VIDEO'){cv=document.createElement('canvas');cv.width=s.videoWidth||9;cv.height=s.videoHeight||16;cv.getContext('2d').drawImage(s,0,0)}else im.style.cssText='';
           if(r.bottom>-40&&r.top<H+40){if(s===gc){globeColors(false);drawG()}im.src=cv.toDataURL(s===gc?'image/png':'image/jpeg',.9);if(s===gc){globeColors(isLight());drawG()}}}catch(e){}
         d.replaceWith(im)}});
     const pn=[...c.querySelectorAll('.pan')];el.querySelectorAll('.pan').forEach((p,i)=>{pn[i].style.overflow='hidden';if(p.scrollLeft)pn[i].firstElementChild.style.translate=-p.scrollLeft+'px 0'});
     const sg=[...c.querySelectorAll('.smg,.reels')];el.querySelectorAll('.smg,.reels').forEach((p,i)=>{if(!p.scrollLeft)return;sg[i].style.overflow='hidden';[...sg[i].children].forEach(k=>k.style.translate=-p.scrollLeft+'px 0')});
     const bg=c.querySelector('.bgimg');if(bg)wait.push(asData('me.webp').then(x=>{bg.style.backgroundImage=`url(${x})`}));
     c.querySelectorAll('.alt').forEach(a=>{if(a.closest('.rv'))a.remove()});
+    off.forEach(([k,h,w])=>{if(!h)return;k.textContent='';k.style.height=h+'px';k.style.width=w+'px';k.style.minHeight='0'});
+    const fe=el.firstElementChild;if(!fixed&&fe&&parseFloat(getComputedStyle(el).paddingTop)===0&&Math.abs(fe.getBoundingClientRect().top-b.top)<1)c.firstElementChild.style.marginTop='0';
     c.style.position='absolute';if(!fixed){c.style.left=b.left+'px';c.style.top=b.top+'px';c.style.width=b.width+'px';c.style.height=b.height+'px';c.style.minHeight='0'}
     body.appendChild(c)};
   $$('main>*').forEach(e=>put(e));$$('header,.side').forEach(e=>put(e,true));
   const css=document.createElementNS(NS,'style');
   const ff=await Promise.all(FONTS.map(async([n,u])=>`@font-face{font-family:"${n}";font-weight:200 1000;src:url(${await asData(u)}) format("woff2")}`));
-  css.textContent=ff.join('')+$$('style:not(#fonts)').map(s=>s.textContent).join('\n')+'*{transition:none!important;animation:none!important}';
+  css.textContent=ff.join('')+$$('style:not(#fonts)').map(s=>s.textContent).join('\n').replace(/\(hover:\s*(none|hover)\)/g,(m,k)=>(k==='none')===coarse?'(min-width:0)':'(max-width:0)')+'*{transition:none!important;animation:none!important}';
   await Promise.all(wait);body.prepend(css);
   const xml=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${new XMLSerializer().serializeToString(body)}</foreignObject></svg>`;
-  const url=URL.createObjectURL(new Blob([xml],{type:'image/svg+xml;charset=utf-8'})),im=new Image();
-  try{im.src=url;await im.decode();const c=document.createElement('canvas');c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);const g=c.getContext('2d');g.fillStyle=DARK[0];g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c}
-  finally{URL.revokeObjectURL(url)}};
+  const im=new Image(); /* a data: URL, because a blob: picture may not be handed to the graphics chip */
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await im.decode();const c=document.createElement('canvas');c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);const g=c.getContext('2d');g.fillStyle=DARK[0];g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c};
 
 /* one frame. q=0 is the full page, q=1 is fully inside the button */
 const clamp=t=>Math.min(1,Math.max(0,t)),mix=(a,b,t)=>a+(b-a)*t,soft=t=>t*t*t*(t*(t*6-15)+10),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-const genieFrame=(g,pic,W,H,dpr,bx,by,q)=>{
+const genieShape=(W,H,bx,by,q)=>{
   const bend=clamp(q/.62),pull=clamp((q-.2)/.8),s=pull*pull*(3-2*pull)*mix(.55,1,pull);
   const top=mix(0,by,ease(clamp(bend*1.25))),bot=mix(H,by,s),neck=mix(9,3,s);
   const le=mix(0,bx-neck,Math.pow(s,1.15)),re=mix(W,bx+neck,Math.pow(s,.72)); /* the sheet narrows as it is pulled in */
   const at=y=>{const v=clamp((y-by)/Math.max(1,bot-by)),k=soft(v)*.8+v*v*.2,b=ease(clamp(bend*1.55-v*.55));return [mix(le,mix(bx-neck,le,k),b),mix(re,mix(bx+neck,re,k),b)]};
-  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W*dpr,H*dpr);if(bot-top<1)return;
-  g.setTransform(dpr,0,0,dpr,0,0);
-  const L=[],R=[],n=90;for(let i=0;i<=n;i++){const y=mix(top,bot,i/n),[l,r]=at(y);L.push([l,y]);R.push([r,y])}
-  const shape=new Path2D();L.concat(R.reverse()).forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
-  g.save();g.shadowColor=`rgba(0,0,0,${.45*Math.min(1,bend*3)})`;g.shadowBlur=36*dpr;g.shadowOffsetY=10*dpr;g.fillStyle=DARK[0];g.fill(shape);g.restore();
-  g.save();g.clip(shape);
-  const seen=Math.min(H,(bot-top)/mix(1,.5,s)),from=H-seen,step=1;
+  return {top,bot,at,shade:.45*Math.min(1,bend*3),seen:Math.min(H,(bot-top)/mix(1,.5,s))}};
+
+/* the graphics chip bends the picture: one draw per frame, however large the screen is */
+let glKit=null;
+const makeGL=()=>{
+  const c=document.createElement('canvas'),g=c.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true});if(!g)return null;
+  const sh=(t,src)=>{const o=g.createShader(t);g.shaderSource(o,src);g.compileShader(o);return o};
+  const p=g.createProgram();
+  g.attachShader(p,sh(g.VERTEX_SHADER,`#version 300 es
+in vec4 a;in float d;uniform vec2 size;out vec2 e;out float v;out float below;
+void main(){e=a.zw;v=clamp(d,0.,1.);below=d;gl_Position=vec4(a.x/size.x*2.-1.,1.-a.y/size.y*2.,0.,1.);}`));
+  g.attachShader(p,sh(g.FRAGMENT_SHADER,`#version 300 es
+precision highp float;in vec2 e;in float v;in float below;uniform vec2 size,cut;uniform float dpr,shade,len;uniform sampler2D pic;out vec4 o;
+void main(){float x=gl_FragCoord.x/dpr,w=max(e.y-e.x,.5);
+float side=min(x-e.x,e.y-x),end=(1.-below)*len,ins=clamp(side*dpr+.5,0.,1.)*clamp(end*dpr+.5,0.,1.);
+vec2 far=max(vec2(-side,-end),0.);float k=1.-clamp(length(far)/34.,0.,1.),dark=shade*.62*k*k*(1.-ins);
+vec3 col=texture(pic,vec2(clamp((x-e.x)/w,0.,1.),cut.x+v*cut.y)).rgb;
+o=vec4(col*ins,ins+dark);}`));
+  g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))return null;g.useProgram(p);
+  const N=96,data=new Float32Array((N+4)*2*5),buf=g.createBuffer(),U=n=>g.getUniformLocation(p,n),u={size:U('size'),cut:U('cut'),dpr:U('dpr'),shade:U('shade'),len:U('len')};
+  g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,data.byteLength,g.DYNAMIC_DRAW);
+  const A=g.getAttribLocation(p,'a'),D=g.getAttribLocation(p,'d');g.enableVertexAttribArray(A);g.vertexAttribPointer(A,4,g.FLOAT,false,20,0);g.enableVertexAttribArray(D);g.vertexAttribPointer(D,1,g.FLOAT,false,20,16);
+  g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
+  c.addEventListener('webglcontextlost',()=>{glKit=null});
+  return {c,g,load(pic){g.bindTexture(g.TEXTURE_2D,g.getParameter(g.TEXTURE_BINDING_2D));g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,pic);if(g.getError())throw 0;g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)},
+   draw(W,H,dpr,bx,by,q){const {top,bot,at,shade,seen}=genieShape(W,H,bx,by,q),len=bot-top,pad=34;
+    g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);if(len<1)return;
+    let n=0;const put=(y,d)=>{const [l,r]=at(Math.min(y,bot));for(const x of [l-pad,r+pad]){data[n++]=x;data[n++]=y;data[n++]=l;data[n++]=r;data[n++]=d}};
+    for(let i=0;i<=N;i++)put(mix(top,bot,i/N),i/N);put(bot+pad,1+pad/len);
+    g.bufferSubData(g.ARRAY_BUFFER,0,data.subarray(0,n));g.uniform2f(u.size,W,H);g.uniform2f(u.cut,(H-seen)/H,seen/H);g.uniform1f(u.dpr,dpr);g.uniform1f(u.shade,shade);g.uniform1f(u.len,len);
+    g.drawArrays(g.TRIANGLE_STRIP,0,n/5)}}};
+const kit=()=>{if(glKit===null)try{glKit=makeGL()||false}catch(e){glKit=false}return glKit};
+
+/* without a graphics chip: thin rows on a plain canvas */
+const genieFrame=(g,pic,W,H,dpr,bx,by,q)=>{
+  const {top,bot,at,seen}=genieShape(W,H,bx,by,q),from=H-seen,step=coarse?3:1;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W*dpr,H*dpr);if(bot-top<1)return;g.setTransform(dpr,0,0,dpr,0,0);
   for(let y=top;y<bot;y+=step){const v=(y-top)/(bot-top),h=Math.min(step,bot-y),[l,r]=at(y+h/2),sy=(from+v*seen)*dpr,sh=Math.max(.5,h/(bot-top)*seen*dpr);
-    g.drawImage(pic,0,Math.min(sy,pic.height-sh),pic.width,sh,l-.5,y,r-l+1,h+.6)}
-  g.restore()};
+    g.drawImage(pic,0,Math.min(sy,pic.height-sh),pic.width,sh,l,y,r-l,h+.6)}};
+
+/* the picture starts when the finger lands, and is kept while the page stays where it is */
+let shot=null;
+const shoot=()=>{const W=root.clientWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1),key=[W,H,scrollX,scrollY].join();
+  if(!shot||shot.key!==key||performance.now()-shot.t>4000)shot={key,W,H,dpr,t:performance.now(),pic:darkPicture(W,H,dpr).catch(()=>null)};return shot};
+tb.addEventListener('pointerdown',()=>{if(!swapping){kit();shoot()}});
 
 tb.addEventListener('click',async()=>{if(swapping)return;swapping=true;
-  const toLight=!isLight(),done=()=>{root.classList.remove('swap');swapping=false};root.classList.add('swap');
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){setMode(toLight);setTimeout(done,60);return}
+  const toLight=!isLight(),done=()=>{root.classList.remove('swap');swapping=false};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){root.classList.add('swap');setMode(toLight);setTimeout(done,60);return}
   tb.classList.add('on');
-  const W=root.clientWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1),b=tb.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2;
-  let pic=null;try{pic=await Promise.race([darkPicture(W,H,dpr),new Promise(r=>setTimeout(r,2500,null))])}catch(e){}
+  const {W,H,dpr,pic:job}=shoot(),b=tb.getBoundingClientRect(),bx=b.left+tb.offsetWidth/2,by=b.top+tb.offsetHeight/2;
+  const pic=await Promise.race([job,new Promise(r=>setTimeout(r,2500,null))]);root.classList.add('swap');
   const end=()=>{tb.classList.remove('on');requestAnimationFrame(()=>requestAnimationFrame(done))};
   if(!pic){root.classList.add('fade');setMode(toLight);setTimeout(()=>{root.classList.remove('fade');end()},600);return}
-  const c=document.createElement('canvas');c.id='genie';c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);c.style.width=W+'px';c.style.height=H+'px';
-  const g=c.getContext('2d'),draw=q=>genieFrame(g,pic,W,H,dpr,bx,by,q),T=toLight?1050:1150;
-  draw(toLight?0:1);document.body.appendChild(c);if(toLight)setMode(true);
-  let t0=0;const run=t=>{if(!t0)t0=t;const k=clamp((t-t0)/T);draw(toLight?k:1-k);
+  let c,draw;const size=()=>{c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)};
+  try{const k=kit();if(!k)throw 0;c=k.c;size();k.load(pic);draw=q=>k.draw(W,H,dpr,bx,by,q)}
+  catch(e){glKit=false;c=document.createElement('canvas');size();const g=c.getContext('2d');draw=q=>genieFrame(g,pic,W,H,dpr,bx,by,q)}
+  c.id='genie';c.style.width=W+'px';c.style.height=H+'px';
+  const T=toLight?900:950;draw(toLight?0:1);document.body.appendChild(c);if(toLight)setMode(true);
+  /* a slow frame never makes the picture jump: time moves on by at most two frames */
+  let past=0,last=0,wait=toLight&&coarse?5:2;
+  const run=t=>{if(wait-->0){last=t;draw(toLight?0:1);requestAnimationFrame(run);return}
+    past+=Math.min(34,t-last);last=t;const k=clamp(past/T);draw(toLight?k:1-k);
     if(k<1){requestAnimationFrame(run);return}
     if(!toLight)setMode(false);requestAnimationFrame(()=>requestAnimationFrame(()=>{c.remove();end()}))};
-  requestAnimationFrame(()=>requestAnimationFrame(run))});
+  requestAnimationFrame(run)});
 
 /* ---- globe (dotted sphere) ---- */
 const gc=$('#globe'),gx=gc.getContext('2d');const pts=[];
@@ -1127,7 +1169,7 @@ let rot=0;const drawG=()=>{const dp=Math.min(coarse?1.5:2,devicePixelRatio),w=gc
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let gSee=false,gT=0;new IntersectionObserver(es=>gSee=es[es.length-1].isIntersecting).observe(gc);
 const anim=t=>{
-  if(gSee&&(!coarse||t-scrollT>150&&t-gT>32)){rot+=coarse?.006:.003;gT=t;drawG()}
+  if(gSee&&!swapping&&(!coarse||t-scrollT>150&&t-gT>32)){rot+=coarse?.006:.003;gT=t;drawG()}
   if(!reduce)requestAnimationFrame(anim)};
 drawG();if(!reduce)requestAnimationFrame(anim);
 }
