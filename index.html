@@ -107,6 +107,8 @@ body.go .ch{transform:none;opacity:1}
 .row .bd{position:absolute;inset:-1px 0;z-index:2;background:var(--acc);color:var(--on);display:grid;grid-template-columns:minmax(min-content,1fr) minmax(0,.6fr);gap:24px;align-items:center;padding:0 var(--pad);clip-path:inset(50% 0 50% 0);transition:clip-path .6s cubic-bezier(.76,0,.24,1)}
 .row .bd h2{color:var(--on)}
 @media (min-width:721px){#services .row h2{font-size:min(6.2vw,108px);padding:.24em 0 .14em}#services .row .bd{grid-template-columns:minmax(0,1fr) minmax(0,19vw)}#services .row .bd p{font-size:clamp(11px,.97vw,14px)}}
+@media (min-width:721px){#worklist .row.name h2{font-size:min(5.6vw,96px);padding:.38em 0 .28em}}
+@media (min-width:721px) and (max-width:1399px){#worklist .row.name h2{font-size:4.4vw;padding:calc(56px - .4em) 0 calc(52px - .5em)}#worklist .row.name .bd p{font-size:13px}}
 @media (min-width:721px) and (max-width:1000px){#services .row h2{padding:.58em 0 .46em}}
 .row .bd p{font:700 14px/1.45 var(--sans);max-width:360px;opacity:0;transform:translateX(24px);transition:opacity .4s,transform .6s cubic-bezier(.2,.8,.2,1)}
 .row.open .bd,.row:focus-visible .bd{clip-path:inset(0)}
@@ -357,6 +359,7 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
   .row .bd p{font-size:13px;line-height:1.38;max-width:none}
   .row .bd h2,#services .row .bd h2{font-size:5.6vw;line-height:.95;padding:.1em 0 0}
   #services .row.long .bd h2{font-size:4.9vw}
+  #worklist .row.name>h2{font-size:9.6vw;line-height:.95;white-space:normal;padding:.1em 0 0}
   .row.open>h2{padding-bottom:.02em}
   #services .row{min-height:128px;display:flex;align-items:center}
   #services .row>h2,#services .row.open>h2{padding:.1em 0 0}
@@ -795,7 +798,7 @@ const history=[
  ['Now','Video Producer & Digital Marketer','Freelance, running social media for 15+ companies','One-person production house'],
  ['Now','Building a new startup','Something unique, not revealed yet','Nice try, it’s still a secret'],
  ['Now','Currently studying Cyber Security','B.Tech CSE at St. Joseph’s College of Engineering & Technology, Palai, and intern at Kerala Police Cyber Cell','Digital detective in training'],
- ['2024–26','Co-Founder','Coxdo Solutions, with Sali and Milan (closed Aug 2026)','Chief “let’s just start it” officer'],
+ ['2024–26','Co-Founder','Coxdo Private Limited, with Sali and Milan (closed Aug 2026)','Chief “let’s just start it” officer'],
  ['2019','Graphic Designer & Video Editor','Freelance','Where it all started']
 ];
 const work=[
@@ -805,7 +808,7 @@ const work=[
  ['Campaigns','Social media marketing for 15+ companies right now, like Kochin Food Blogger, Meenchatti and Croche Mama: content, creatives and strategy that turn scrollers into customers.'],
  ['Websites','Full-stack websites, fast and clean, with on-page SEO, like Beegum Shahijas and Croche Mama above.'],
  ['UI UX','App and website screens, user flows and prototypes, like the Kaash money app above.'],
- ['Coxdo','Co-founded in May 2024 and ran until August 2026: web development, branding and digital solutions for growing businesses.']
+ ['Coxdo Private Limited','Co-founded in May 2024 and ran until August 2026: web development, branding and digital solutions for growing businesses.']
 ];
 /* clients: most popular first. [file in media/clients, name, optional small tag] */
 const clients=[
@@ -889,7 +892,7 @@ const clients=[
 ];
 
 /* ---- render ---- */
-const rowHTML=([t,d])=>`<div class="row${/\S{12}/.test(t)?' long':''}" tabindex="0"><h2 class="disp">${esc(t)}</h2><div class="bd"><h2 class="disp" aria-hidden="true">${esc(t)}</h2><p>${esc(d)}</p></div></div>`;
+const rowHTML=([t,d])=>`<div class="row${/\S{12}/.test(t)?' long':''}${/ Limited$/.test(t)?' name':''}" tabindex="0"><h2 class="disp">${esc(t)}</h2><div class="bd"><h2 class="disp" aria-hidden="true">${esc(t)}</h2><p>${esc(d)}</p></div></div>`;
 $('#services').innerHTML=services.map(rowHTML).join('');
 $('#worklist').insertAdjacentHTML('beforeend',work.map(rowHTML).join(''));
 $('#history').innerHTML=history.map(([y,t,c,a])=>`<div class="item rv"><div class="yr">${esc(y)}</div><div><p class="t">${esc(t)}</p><p class="c">${esc(c)}</p></div><div class="alt" aria-hidden="true"><div class="yr">${esc(y)}</div><div><p class="t">${esc(a)}</p><p class="c">${esc(c)}</p></div></div></div>`).join('');
