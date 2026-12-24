@@ -232,19 +232,6 @@ body.go .ch{transform:none;opacity:1}
 @media(max-width:1700px){.board{--kf:.84}}
 @media(max-width:720px){.board{--kf:.8}.case .top,.show.wide{grid-template-columns:1fr}.world{--k:.8}.board .bar .name,.board .bar .hint{display:none}.board .bar{justify-content:center;padding:10px}.board{border-radius:20px}.board .tabs{width:100%}.board .tabs button{flex:1}.board{margin-left:calc(var(--pad)*-1 + 8px);margin-right:calc(var(--pad)*-1 + 8px)}}
 
-/* ---------- scores (slider) ---------- */
-.slider{display:grid;grid-template-columns:1fr auto;gap:40px;border-top:1px solid var(--line);padding-top:60px}
-.slides{position:relative;min-height:clamp(260px,34vw,380px)}
-.slide{position:absolute;inset:0;opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s;pointer-events:none}
-.slide.on{opacity:1;transform:none;pointer-events:auto}
-.q{position:relative;font:700 clamp(34px,5vw,74px)/1 var(--disp);letter-spacing:-.03em;padding-left:.1em}
-.q:before{content:"\201C";position:absolute;left:-.55em;top:-.04em;color:var(--acc)}
-.who{margin-top:32px;font-size:13px}.who b{display:block;font-size:14px;margin-bottom:4px}.who span{opacity:.6;display:block}
-.avs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
-.avs button{position:relative;width:74px;height:74px;border-radius:50%;border:1px solid var(--line);background:#161514;color:var(--ink);font:700 15px var(--disp);cursor:pointer;opacity:.45;transition:opacity .4s}
-.avs button.on{opacity:1}
-.avs button.on:before{content:"";position:absolute;left:-22px;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:var(--acc)}
-
 /* ---------- motto ---------- */
 #motto{text-align:center;padding-top:clamp(140px,22vh,240px);padding-bottom:clamp(120px,18vh,200px)}
 #motto h2{font-size:clamp(68px,13vw,210px)}
@@ -269,7 +256,6 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
 [data-mode=light] #hero .photo img{filter:none}
 [data-mode=light] .band .bgimg{filter:none;opacity:.32}
 [data-mode=light] .phone{box-shadow:0 24px 60px #211c1740,0 0 0 1px var(--line)}
-[data-mode=light] .avs button{background:#e6dccb}
 [data-mode=light] .logos img{box-shadow:0 2px 8px #211c1726}
 #theme{position:fixed;left:clamp(16px,3.5vw,56px);top:28px;z-index:101;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer;transition:background .3s,transform .5s cubic-bezier(.2,.8,.2,1)}
 #theme:hover,#theme:focus-visible{background:var(--acc);outline:0}
@@ -287,9 +273,6 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
   #theme{left:20px;top:20px}
   #social{display:none}
   header{padding:20px}
-  .slider{grid-template-columns:1fr}
-  .avs{flex-direction:row;order:-1}.avs button{width:56px;height:56px}
-  .avs button.on:before{left:50%;top:auto;bottom:-16px;margin:0 0 0 -6px;border-right-color:transparent;border-top-color:var(--acc)}
   .band .bgimg{background-image:url(me-900.webp)}
   .band .bgimg{inset:auto -30% -5% 10%;height:80%}
   .band .bgimg{-webkit-mask-image:linear-gradient(0deg,transparent 15%,#000 70%);mask-image:linear-gradient(0deg,transparent 15%,#000 70%)}
@@ -391,12 +374,6 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
   [data-mode=light] .band .bgimg{filter:none;opacity:.6}
   .tl .item,.tl .item .alt{grid-template-columns:76px 1fr;gap:16px;padding-top:24px;padding-bottom:24px}
   .tl .yr{font-size:18px}.tl .c{font-size:14px;line-height:1.45}
-
-  /* scores */
-  .slider{gap:30px;padding-top:36px;touch-action:pan-y}
-  .slides{min-height:236px}
-  .q{font-size:9.4vw}.q:before{left:-.46em}
-  .who{margin-top:22px;font-size:14px}.who b{font-size:15px}
 
   /* motto + contact */
   #motto{padding-top:120px;padding-bottom:110px}
@@ -678,15 +655,6 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
     <ul class="logos" id="logos"></ul>
   </section>
 
-  <!-- SCORES -->
-  <section class="block" data-s="work">
-    <p class="label">What I scored</p>
-    <div class="slider">
-      <div class="slides" id="slides"></div>
-      <ul class="avs" id="avs"></ul>
-    </div>
-  </section>
-
   <!-- MOTTO -->
   <section id="motto" data-s="contact">
     <p class="label">My motto</p>
@@ -827,11 +795,6 @@ const clients=[
  ["fish", ""],
  ["ice-cream", ""]
 ];
-const scores=[
- ['SM','98% in SSLC, with design on the side','SSLC, 2022 – 2023','M.G.M. Higher Secondary School'],
- ['P2','79% in Plus Two, plus digital marketing and websites','Higher Secondary, 2023 – 2025','M.G.M. Higher Secondary School'],
- ['SJ','Now training to keep the internet safe','B.Tech CSE (Cyber Security), 2025 – 2029','St. Joseph’s College of Engineering and Technology, Palai']
-];
 
 /* ---- render ---- */
 const rowHTML=([t,d])=>`<div class="row" tabindex="0"><h2 class="disp">${esc(t)}</h2><div class="bd"><h2 class="disp" aria-hidden="true">${esc(t)}</h2><p>${esc(d)}</p></div></div>`;
@@ -839,21 +802,10 @@ $('#services').innerHTML=services.map(rowHTML).join('');
 $('#worklist').insertAdjacentHTML('beforeend',work.map(rowHTML).join(''));
 $('#history').innerHTML=history.map(([y,t,c,a])=>`<div class="item rv"><div class="yr">${esc(y)}</div><div><p class="t">${esc(t)}</p><p class="c">${esc(c)}</p></div><div class="alt" aria-hidden="true"><div class="yr">${esc(y)}</div><div><p class="t">${esc(a)}</p><p class="c">${esc(c)}</p></div></div></div>`).join('');
 $('#logos').innerHTML=clients.map(([f,n,tag])=>`<li${n?` title="${esc(tag?n+', '+tag:n)}"`:''}><img src="media/clients/${f}.webp" alt="${esc(n||'Client logo')}" width="480" height="480" loading="lazy">${tag?`<span class="via">${esc(tag)}</span>`:''}</li>`).join('')+'<li class="more" title="And many more"><b>etc. <i>etc. </i><i>etc…</i></b></li>';
-$('#slides').innerHTML=scores.map(([i,q,w,s],n)=>`<div class="slide${n?'':' on'}"><p class="q">${esc(q)}</p><div class="who"><b>${esc(w)}</b><span>${esc(s)}</span></div></div>`).join('');
-$('#avs').innerHTML=scores.map(([i,q],n)=>`<li><button class="${n?'':'on'}" aria-label="${esc(q)}">${esc(i)}</button></li>`).join('');
 $$('.row').forEach(r=>{r.addEventListener('click',()=>{const o=r.classList.contains('open');r.parentElement.querySelectorAll('.row.open').forEach(x=>x.classList.remove('open'));if(!o)r.classList.add('open')});r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();r.click()}})});
 
 /* split hero letters */
 $$('.split .w').forEach((w,wi)=>{w.innerHTML=[...w.textContent].map((c,ci)=>`<span class="ch" style="transition-delay:${(wi*.12+ci*.035).toFixed(3)}s">${c===' '?'&nbsp;':esc(c)}</span>`).join('')});
-
-/* ---- slider ---- */
-let si=0,sTimer;
-const show=n=>{si=n;$$('.slide').forEach((s,i)=>s.classList.toggle('on',i===n));$$('#avs button').forEach((b,i)=>b.classList.toggle('on',i===n))};
-$$('#avs button').forEach((b,i)=>b.addEventListener('click',()=>{show(i);clearInterval(sTimer);sTimer=setInterval(()=>show((si+1)%scores.length),6000)}));
-sTimer=setInterval(()=>show((si+1)%scores.length),6000);
-
-{const sl=$('.slider');let x=0,y=0;sl.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
-sl.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)$$('#avs button')[(si+(dx<0?1:scores.length-1))%scores.length].click()},{passive:true})}
 
 /* ---- showcase video ---- */
 const phones=$$('.phone'),vids=phones.map(p=>p.querySelector('video'));
