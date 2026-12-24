@@ -613,13 +613,17 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
           <span class="ln">Over <strong>7 years</strong> of making</span>
           <span class="ln">videos and designs, now</span>
           <span class="ln">with marketing, websites</span>
-          <span class="ln">and apps for real brands</span>
+          <span class="ln">and apps for real brands.</span>
+          <span class="ln">And now we’re building</span>
+          <span class="ln">something <strong>unique</strong></span>
         </div>
         <div class="alt" aria-hidden="true">
           <span class="ln">Over 7 years of being</span>
           <span class="ln">the whole crew: camera,</span>
           <span class="ln">editor, designer, marketer</span>
-          <span class="ln">and tech support</span>
+          <span class="ln">and tech support.</span>
+          <span class="ln">The next one is a secret,</span>
+          <span class="ln">so no spoilers yet</span>
         </div>
       </div>
     </div>
@@ -720,6 +724,7 @@ const services=[
 ];
 const history=[
  ['Now','Video Producer & Digital Marketer','Freelance, running social media for 15+ companies','One-person production house'],
+ ['Now','Building a new startup','Something unique, not revealed yet','Nice try, it’s still a secret'],
  ['Now','Currently studying Cyber Security','B.Tech CSE at St. Joseph’s College of Engineering & Technology, Palai, and intern at Kerala Police Cyber Cell','Digital detective in training'],
  ['2024–26','Co-Founder','Coxdo Solutions, with Sali and Milan (closed Aug 2026)','Chief “let’s just start it” officer'],
  ['2019','Graphic Designer & Video Editor','Freelance','Where it all started']
@@ -901,7 +906,7 @@ let mx=-500,my=-500,cx=-500,cy=-500,r=0,tr=7,hov=null,touch=false,tapT=0,last=pe
 const pick=()=>{const el=document.elementFromPoint(mx,my);hov=el&&el.closest('.row,.rv,a,button')};
 addEventListener('pointermove',e=>{if(e.pointerType==='touch'){if(hov&&!sweep){mx=e.clientX;my=e.clientY;tapT=performance.now()-90}return}mx=e.clientX;my=e.clientY;if(!seen){cx=mx;cy=my;seen=true}pick()},{passive:true});
 addEventListener('scroll',()=>{if(seen&&!touch)pick()},{passive:true});
-document.addEventListener('pointerleave',()=>{hov=null;tr=0});
+document.addEventListener('pointerleave',e=>{if(e.pointerType==='touch')return;hov=null;tr=0});
 addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;touch=true;sweep=null;mx=cx=e.clientX;my=cy=e.clientY;const el=document.elementFromPoint(mx,my);hov=el&&el.closest('.rv');if(hov){cur.classList.add('tap');tapT=performance.now()}});
 addEventListener('pointercancel',e=>{if(e.pointerType==='touch'&&!sweep){hov=null;tapT=0}});
 const big=()=>Math.min(190,Math.max(120,innerWidth*.115));
@@ -939,7 +944,7 @@ const onScroll=()=>{tick=0;
   const y=scrollY;photo.style.translate=`0 ${y*.25}px`;
   let cur='about';for(const s of secs){if(s.getBoundingClientRect().top<h*.5)cur=s.dataset.s}
   navs.forEach(a=>a.classList.toggle('act',a.dataset.s===cur));
-  if(Math.abs(y-lastY)>6){document.body.classList.toggle('down',y>lastY&&y>120);lastY=y}
+  if(Math.abs(y-lastY)>6){if(touch&&!sweep)hov=null;document.body.classList.toggle('down',y>lastY&&y>120);lastY=y}
   if(coarse&&y>120){let o=null;for(const w of rowEls){const b=w.getBoundingClientRect();if(b.top<=h*.46&&b.bottom>h*.46){o=w;break}}
     if(o!==autoRow){autoRow=o;rowEls.forEach(w=>w.classList.toggle('open',w===o))}}
 };
