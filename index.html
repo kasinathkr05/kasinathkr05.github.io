@@ -468,6 +468,20 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
 @media(max-width:720px) and (max-height:590px){#hero{padding-top:calc(var(--sh,1svh)*13.5)}#hero h1{font-size:min(16.4vw,calc(var(--sh,1svh)*9.5))}#hero .photo{height:calc(var(--sh,1svh)*56)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.ch{transform:none;opacity:1}.logos li{opacity:1;transform:none}html{scroll-behavior:auto}}
 </style>
+<style id="theme-green">
+/* Dark green + white theme (trial, 2026-12-24). It only overrides colors:
+   delete this whole style block and the original black, cream and orange theme is back. */
+:root{--on:#0b2e21;--adim:#5d8170;--bg:#0b2e21;--ink:#c6d9cf;--dim:#2f5b48;--acc:#fff;--line:#1c4836;
+  --pal-dark:#0b2e21,#1d5540,#0b2e21,#e3efe8,#6f9483,#ffffff80;--pal-light:#ffffff,#ffffff,#d3e3da,#0e4a34,#7f9f90,#0e5a3e80}
+:root[data-mode=light]{--on:#fff;--adim:#9dc3b1;--bg:#fff;--ink:#12382a;--dim:#c0d2c8;--acc:#0e5a3e;--line:#d9e6df}
+.site .wb,.site .vp{background:#123d2c}.site .wb{color:#c6d9cf}.site .wb i{background:#4b7563}
+.igp{border-color:#061c13}
+@media(max-width:720px){
+  :root{--dock:#14402fe0}
+  :root[data-mode=light]{--dock:#ffffffe6;--dockline:#12382a24}
+}
+@media(max-aspect-ratio:1/1){#start{background:var(--on);color:var(--acc)}}
+</style>
 </head>
 <body class="lock">
 
@@ -1024,10 +1038,13 @@ addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(onScroll)},{p
 /* ---- light / dark switch ----
    The dark page is the genie and the button is the lamp. A picture of the dark page is drawn
    on a canvas one thin row at a time, so it really bends as it flows in or out of the button. */
-const root=document.documentElement,tb=$('#theme');let gc1='#2a2724',gc2='#0d0d0d',gDot='#b7ab98',gSea='#6b645b',swapping=false;
+const root=document.documentElement,tb=$('#theme');let gc1,gc2,gDot,gSea,gRing,swapping=false;
+/* colors the scripts paint with: page, globe light, globe dark, land, sea, ring. A theme block can replace them with --pal-dark and --pal-light */
+const pal=(n,d)=>(getComputedStyle(root).getPropertyValue(n).trim()||d).split(',').map(c=>c.trim());
+const DARK=pal('--pal-dark','#0d0d0d,#2a2724,#0d0d0d,#b7ab98,#6b645b,#eb593980'),LIGHT=pal('--pal-light','#f2ebde,#fffaf0,#ddd1bd,#211c17,#8d8272,#eb593980');
 const isLight=()=>root.dataset.mode==='light';
-const globeColors=l=>{[gc1,gc2,gDot,gSea]=l?['#fffaf0','#ddd1bd','#211c17','#8d8272']:['#2a2724','#0d0d0d','#b7ab98','#6b645b']};
-const syncTheme=()=>{const l=isLight();tb.setAttribute('aria-label',l?'Switch to dark theme':'Switch to light theme');$('meta[name=theme-color]').content=l?'#f2ebde':'#0d0d0d';globeColors(l)};
+const globeColors=l=>{[,gc1,gc2,gDot,gSea,gRing]=l?LIGHT:DARK};
+const syncTheme=()=>{const l=isLight();tb.setAttribute('aria-label',l?'Switch to dark theme':'Switch to light theme');$('meta[name=theme-color]').content=(l?LIGHT:DARK)[0];globeColors(l)};
 syncTheme();
 const setMode=l=>{if(l)root.dataset.mode='light';else delete root.dataset.mode;try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}syncTheme();drawG()};
 
@@ -1041,7 +1058,7 @@ $('#start').addEventListener('click',()=>setTimeout(warm,1800));
 /* picture of what is on screen now, always in the dark theme */
 const darkPicture=async(W,H,dpr)=>{
   const NS='http://www.w3.org/1999/xhtml',body=document.createElementNS(NS,'body'),wait=[];body.className='go';
-  body.style.cssText=`position:relative;width:${W}px;height:${H}px;overflow:hidden;background:#0d0d0d`;
+  body.style.cssText=`position:relative;width:${W}px;height:${H}px;overflow:hidden;background:${DARK[0]}`;
   const put=(el,fixed)=>{const b=el.getBoundingClientRect();if(b.bottom<-40||b.top>H+40||!b.width||getComputedStyle(el).display==='none')return;
     const c=el.cloneNode(true),src=[...el.querySelectorAll('img,video,canvas')],dst=[...c.querySelectorAll('img,video,canvas')];
     src.forEach((s,i)=>{const d=dst[i],r=s.getBoundingClientRect();
@@ -1063,7 +1080,7 @@ const darkPicture=async(W,H,dpr)=>{
   await Promise.all(wait);body.prepend(css);
   const xml=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${new XMLSerializer().serializeToString(body)}</foreignObject></svg>`;
   const url=URL.createObjectURL(new Blob([xml],{type:'image/svg+xml;charset=utf-8'})),im=new Image();
-  try{im.src=url;await im.decode();const c=document.createElement('canvas');c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);const g=c.getContext('2d');g.fillStyle='#0d0d0d';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c}
+  try{im.src=url;await im.decode();const c=document.createElement('canvas');c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);const g=c.getContext('2d');g.fillStyle=DARK[0];g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c}
   finally{URL.revokeObjectURL(url)}};
 
 /* one frame. q=0 is the full page, q=1 is fully inside the button */
@@ -1077,7 +1094,7 @@ const genieFrame=(g,pic,W,H,dpr,bx,by,q)=>{
   g.setTransform(dpr,0,0,dpr,0,0);
   const L=[],R=[],n=90;for(let i=0;i<=n;i++){const y=mix(top,bot,i/n),[l,r]=at(y);L.push([l,y]);R.push([r,y])}
   const shape=new Path2D();L.concat(R.reverse()).forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
-  g.save();g.shadowColor=`rgba(0,0,0,${.45*Math.min(1,bend*3)})`;g.shadowBlur=36*dpr;g.shadowOffsetY=10*dpr;g.fillStyle='#0d0d0d';g.fill(shape);g.restore();
+  g.save();g.shadowColor=`rgba(0,0,0,${.45*Math.min(1,bend*3)})`;g.shadowBlur=36*dpr;g.shadowOffsetY=10*dpr;g.fillStyle=DARK[0];g.fill(shape);g.restore();
   g.save();g.clip(shape);
   const seen=Math.min(H,(bot-top)/mix(1,.5,s)),from=H-seen,step=1;
   for(let y=top;y<bot;y+=step){const v=(y-top)/(bot-top),h=Math.min(step,bot-y),[l,r]=at(y+h/2),sy=(from+v*seen)*dpr,sh=Math.max(.5,h/(bot-top)*seen*dpr);
@@ -1108,7 +1125,7 @@ let rot=0;const drawG=()=>{const dp=Math.min(coarse?1.5:2,devicePixelRatio),w=gc
   const grd=gx.createRadialGradient(w*.38,h*.35,R*.1,w/2,h/2,R);grd.addColorStop(0,gc1);grd.addColorStop(1,gc2);gx.fillStyle=grd;gx.beginPath();gx.arc(w/2,h/2,R,0,7);gx.fill();
   const c=Math.cos(rot),s=Math.sin(rot);
   for(const [x,y,z,land] of pts){const X=x*c-z*s,Z=x*s+z*c;if(Z<0)continue;gx.globalAlpha=(land?.9:.18)*(.3+Z*.7);gx.fillStyle=land?gDot:gSea;gx.beginPath();gx.arc(w/2+X*R,h/2-y*R,(land?2.2:1.4)*dp,0,7);gx.fill()}
-  gx.globalAlpha=1;gx.strokeStyle='rgba(235,89,57,.5)';gx.lineWidth=1.5*dp;gx.beginPath();gx.ellipse(w/2,h/2,R*1.12,R*.28,-.35,0,7);gx.stroke()};
+  gx.globalAlpha=1;gx.strokeStyle=gRing;gx.lineWidth=1.5*dp;gx.beginPath();gx.ellipse(w/2,h/2,R*1.12,R*.28,-.35,0,7);gx.stroke()};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let gSee=false,gT=0;new IntersectionObserver(es=>gSee=es[es.length-1].isIntersecting).observe(gc);
 const anim=t=>{
