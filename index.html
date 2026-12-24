@@ -38,10 +38,10 @@ section{position:relative;padding:0 var(--pad)}
 #loader.clear{background:none}
 .obar{position:absolute;left:0;right:0;top:calc(47svh - var(--bh)/2);height:var(--bh);background:var(--acc);transform:scaleY(.005);will-change:transform}
 .wipe{position:absolute;inset:0;transform:scaleX(0);transform-origin:0 50%;transition:transform .5s ease-out;will-change:transform}
-.nm{position:absolute;left:0;right:0;top:calc(47svh - var(--bh)/2);height:var(--bh);display:grid;grid-template-columns:1fr 1fr;column-gap:calc(var(--ph)*.57);align-items:center;overflow:hidden;font-size:min(14.6vw,46svh);line-height:1;color:var(--bg);white-space:nowrap}
+.nm{position:absolute;left:0;right:0;top:calc(47svh - var(--bh)/2);height:var(--bh);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:calc(var(--ph)*.66);align-items:center;overflow:hidden;font-size:min(14.6vw,46svh,calc((100vw - var(--ph)*.66)*.203));line-height:1;color:var(--bg);white-space:nowrap}
 .nm span{display:block;padding-top:.1em;opacity:0;will-change:transform}
-.nm span:first-child{text-align:right;transform:translateX(38%)}
-.nm span:last-child{transform:translateX(-38%)}
+.nm span:first-child{text-align:right;margin-right:.067em;transform:translateX(38%)}
+.nm span:last-child{margin-left:-.067em;transform:translateX(-38%)}
 .me{position:absolute;left:50%;bottom:calc(53svh - var(--bh)/2);height:var(--ph);aspect-ratio:1791/1923;margin-left:calc(var(--ph)*-.4657);clip-path:inset(-60vh -60vw 0)}
 .me.free{clip-path:none}
 .me img{display:block;width:100%;height:100%;transform:translateY(101%);will-change:transform;filter:brightness(.96)}
@@ -433,7 +433,7 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
   #loader{--w:min(88vw,53svh);--nt:max(4svh,calc(env(safe-area-inset-top,0px) + 14px));--ph:min(calc((100svh - var(--nt) - var(--w)*.64)/.92),176vw)}
   .obar{top:0;height:100%}
   .nm{top:var(--nt);height:auto;display:block;padding:0;line-height:.8;overflow:visible;text-align:center}
-  .nm span{padding-top:.08em;margin-right:-.045em}
+  .nm span:nth-child(n){padding-top:.08em;margin:0 -.045em 0 0}
   .nm span:first-child{text-align:center;font-size:calc(var(--w)*.542);transform:translateX(-60%)}
   .nm span:last-child{font-size:calc(var(--w)*.45);transform:translateX(60%)}
   .me{bottom:0}
@@ -464,8 +464,8 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
   #hero{min-height:calc(var(--sh,1svh)*100)}
   #hero h1{font-size:min(16.4vw,calc(var(--sh,1svh)*10.4))}
   #hero{padding-top:min(112px,calc(var(--sh,1svh)*15))}
-  #hero .photo{height:min(calc(var(--sh,1svh)*57),132vw);right:-17vw}
-  .roles{max-width:none;margin-top:min(24px,calc(var(--sh,1svh)*2.8));font:700 min(4.5vw,calc(var(--sh,1svh)*2.7))/1.42 var(--disp);letter-spacing:-.005em}
+  #hero .photo{height:min(calc(var(--sh,1svh)*57),132vw);right:-20vw}
+  .roles{max-width:none;margin-top:min(24px,calc(var(--sh,1svh)*2.8));font:700 min(4.15vw,calc(var(--sh,1svh)*2.6))/1.42 var(--disp);letter-spacing:-.005em}
   .roles .rs{display:none}.roles .rl{display:block}.roles .rl i{display:block;font-style:normal}
   #hero .photo img,.me img{filter:none}
   .band .bgimg{filter:none;opacity:.85}
@@ -939,7 +939,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));let ready=false,done=false;
  wipe.style.transform='none';await pause(still?0:480);ld.classList.add('open');await pause(still?0:1700);ready=true;btn.classList.add('on')})();
 /* a little depth when the pointer moves */
 let tx=0,x=0,moving=false;
-const drift=()=>{if(done){moving=false;return}x+=(tx-x)*.07;me.style.transform=`translateX(${(x*14).toFixed(2)}px)`;nm.style.transform=`translateX(${(-x*20).toFixed(2)}px)`;if(Math.abs(tx-x)>.002)requestAnimationFrame(drift);else moving=false};
+const drift=()=>{if(done){moving=false;return}x+=(tx-x)*.07;me.style.transform=`translateX(${(x*9).toFixed(2)}px)`;nm.style.transform=`translateX(${(-x*12).toFixed(2)}px)`;if(Math.abs(tx-x)>.002)requestAnimationFrame(drift);else moving=false};
 if(!still&&!coarse)ld.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||done)return;tx=e.clientX/innerWidth*2-1;if(!moving){moving=true;requestAnimationFrame(drift)}});
 const end=()=>{ld.classList.add('gone');setTimeout(()=>ld.textContent='',600)};
 btn.addEventListener('click',async()=>{if(done||!ready)return;done=true;audio.start();
