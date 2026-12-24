@@ -145,6 +145,23 @@ body.go .ch{transform:none;opacity:1}
 .phone button{position:absolute;right:14px;bottom:14px;background:var(--acc);color:var(--on);border:0;border-radius:30px;padding:10px 16px;font:700 11px var(--sans);letter-spacing:.15em;text-transform:uppercase;cursor:pointer}
 @media(max-width:720px){.show{grid-template-columns:1fr}}
 
+/* ---------- video strip: slides sideways ---------- */
+.reels{display:flex;gap:clamp(44px,5vw,84px);margin:0 calc(var(--pad)*-1);padding:44px var(--pad) 70px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;outline:0}
+.reels::-webkit-scrollbar{display:none}.reels.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.reels:focus-visible{box-shadow:inset 0 0 0 2px var(--acc)}
+.reel{flex:0 0 min(940px,76vw);display:grid;grid-template-columns:clamp(220px,25vw,340px) minmax(0,1fr);gap:clamp(24px,3.4vw,52px);align-items:center;scroll-snap-align:start}
+.reel .phone{width:100%;transform:translateX(70px)}.reel .phone.in{transform:none}
+.reel h4{font-size:clamp(34px,4vw,60px);margin:0 0 18px}
+.reel .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.reel .tags span{border:1px solid var(--line);border-radius:30px;padding:7px 14px;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.reel .txt{font-size:16px;max-width:440px}.reel .txt+.txt{margin-top:12px}
+.reel .lead{font:700 clamp(18px,1.5vw,22px)/1.3 var(--sans);margin:0 0 12px}
+.arrows{display:flex;gap:12px;margin-top:26px}
+.arrows button{width:58px;height:58px;padding:0;border:1px solid var(--line);border-radius:50%;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:background .35s,color .35s,opacity .35s}
+.arrows svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.arrows button:disabled{opacity:.3;cursor:default}
+@media(hover:hover){.arrows button:not(:disabled):hover{background:var(--acc);color:var(--on)}}
+
 /* ---------- clients ---------- */
 .logos{--n:13;--g:clamp(10px,1.25vw,20px);list-style:none;margin:48px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g)}
 .logos li{width:calc((100% - (var(--n) - 1)*var(--g))/var(--n) - .02px);aspect-ratio:1;opacity:0;transform:translateY(26px) scale(.9);transition:opacity .8s ease var(--d,0s),transform .9s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
@@ -190,7 +207,7 @@ body.go .ch{transform:none;opacity:1}
 @media(max-width:720px){.sites{grid-template-columns:1fr}}
 
 /* ---------- design board ---------- */
-.show+.show,.case+.show,.case{margin-top:clamp(80px,13vh,150px)}
+.show+.show,.case+.show,.case{margin-top:clamp(80px,13vh,150px)}.label+.case{margin-top:0}
 .sheet{justify-self:center;width:100%;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px #0009,0 0 0 1px var(--line)}
 .sheet img{display:block;width:100%;height:auto}
 .show.wide{grid-template-columns:minmax(0,.72fr) minmax(0,1fr)}
@@ -346,11 +363,17 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
   .show,.case{padding-top:44px}
   .show{gap:32px}
   .show h3,.case h3{font-size:14vw;margin-bottom:18px}
-  .show+.show,.case+.show,.case{margin-top:84px}
+  .show+.show,.case+.show,.case{margin-top:84px}.label+.case{margin-top:0}
   .show .tags,.case .tags{gap:7px;margin-bottom:18px}
   .show .tags span,.case .tags span{padding:7px 12px;font-size:10.5px;letter-spacing:.08em}
   .case .top{gap:0}
   .phone{width:min(400px,100%)}
+  .reels{gap:14px;padding-top:32px;padding-bottom:26px}
+  .reel{flex-basis:82%;display:block}
+  .reel .phone{box-shadow:0 12px 26px #0006,0 0 0 1px var(--line)}
+  .reel h4{font-size:11vw;margin:26px 0 14px}
+  .reel .tags{gap:7px;margin-bottom:14px}.reel .tags span{padding:7px 11px;font-size:10.5px;letter-spacing:.06em}
+  .arrows{display:none}
   .phone button{min-height:44px;padding:0 20px;right:16px;bottom:16px}
   .smg,.board{margin-top:32px}
   .smg{display:flex;gap:14px;margin-left:calc(var(--pad)*-1);margin-right:calc(var(--pad)*-1);padding:0 var(--pad) 26px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);scrollbar-width:none;overscroll-behavior-x:contain}
@@ -520,29 +543,50 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
   <!-- SHOWCASE -->
   <section id="selected" class="block" data-s="work">
     <p class="label">Selected work</p>
-    <div class="show">
-      <div>
-        <h3 class="disp">AKITDA<br><strong>Kochi</strong></h3>
-        <div class="tags"><span>Motion poster</span><span>Video edit</span><span>Voice over</span></div>
-        <p class="lead">All Kerala IT Dealers Association</p>
-        <p class="txt">The invitation film for the 20th Annual General Body Meeting and IT Exhibition of AKITDA’s Ernakulam District Committee, title sponsored by HP.</p>
-        <p class="txt">I turned the invitation into a ride on the Kochi Metro. Every line leads to one stop, picking up HP, the associate sponsors and 20 leading brands like Canon, Epson and Brother on the way.</p>
+    <div class="case" id="videos">
+      <div class="top">
+        <h3 class="disp">Video<br><strong>Production</strong></h3>
+        <div>
+          <p class="txt">A few films and reels from my edit table. Slide sideways and turn the sound on.</p>
+          <div class="arrows"><button type="button" aria-label="Previous video" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button type="button" aria-label="Next video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
+        </div>
       </div>
-      <div class="phone">
-        <video src="media/akitda-metro.mp4" poster="media/akitda-metro.jpg" muted loop playsinline preload="metadata"></video>
-        <button type="button">Sound on</button>
-      </div>
-    </div>
-
-    <div class="show">
-      <div>
-        <h3 class="disp">Kashi’s<br><strong>First Birthday</strong></h3>
-        <div class="tags"><span>Event film</span><span>Reel</span><span>Video edit</span></div>
-        <p class="txt">A little boy, a quiet riverside and one very big day. The lamp, the cake and the family around him, cut into a minute his parents can come back to for years.</p>
-      </div>
-      <div class="phone">
-        <video src="media/work/kashi-first-birthday.mp4" poster="media/work/kashi-first-birthday.jpg" muted loop playsinline preload="none"></video>
-        <button type="button">Sound on</button>
+      <div class="reels" tabindex="0" role="group" aria-label="Videos, slide sideways for more">
+        <article class="reel">
+          <div class="phone">
+            <video src="media/akitda-metro.mp4" poster="media/akitda-metro.jpg" muted loop playsinline preload="metadata"></video>
+            <button type="button">Sound on</button>
+          </div>
+          <div>
+            <h4 class="disp">AKITDA<br><strong>Kochi</strong></h4>
+            <div class="tags"><span>Motion poster</span><span>Video edit</span><span>Voice over</span></div>
+            <p class="lead">All Kerala IT Dealers Association</p>
+            <p class="txt">The invitation film for the 20th Annual General Body Meeting and IT Exhibition of AKITDA’s Ernakulam District Committee, title sponsored by HP.</p>
+            <p class="txt">I turned the invitation into a ride on the Kochi Metro. Every line leads to one stop, picking up HP, the associate sponsors and 20 leading brands like Canon, Epson and Brother on the way.</p>
+          </div>
+        </article>
+        <article class="reel">
+          <div class="phone">
+            <video src="media/work/kashi-first-birthday.mp4" poster="media/work/kashi-first-birthday.jpg" muted loop playsinline preload="none"></video>
+            <button type="button">Sound on</button>
+          </div>
+          <div>
+            <h4 class="disp">Kashi’s<br><strong>First Birthday</strong></h4>
+            <div class="tags"><span>Event film</span><span>Reel</span><span>Video edit</span></div>
+            <p class="txt">A little boy, a quiet riverside and one very big day. The lamp, the cake and the family around him, cut into a minute his parents can come back to for years.</p>
+          </div>
+        </article>
+        <article class="reel">
+          <div class="phone">
+            <video src="media/work/aswin-upi-reel.mp4" poster="media/work/aswin-upi-reel.jpg" muted loop playsinline preload="none"></video>
+            <button type="button">Sound on</button>
+          </div>
+          <div>
+            <h4 class="disp">Aswin<br><strong>UPI Reel</strong></h4>
+            <div class="tags"><span>Reel</span><span>Motion graphics</span><span>Video edit</span></div>
+            <p class="txt">A reel for tech creator Aswin (@aswinthefilmer) about finding and stopping the UPI AutoPay subscriptions you forgot. The apps, screens and numbers he talks about come alive around him as motion graphics.</p>
+          </div>
+        </article>
       </div>
     </div>
 
@@ -844,9 +888,23 @@ $$('.split .w').forEach((w,wi)=>{w.innerHTML=[...w.textContent].map((c,ci)=>`<sp
 
 /* ---- showcase video ---- */
 const phones=$$('.phone'),vids=phones.map(p=>p.querySelector('video'));
-const vio=new IntersectionObserver(es=>{for(const e of es){const v=e.target.querySelector('video');if(e.isIntersecting){e.target.classList.add('in');v.play().catch(()=>{})}else v.pause()}},{threshold:.35});
+const vio=new IntersectionObserver(es=>{for(const e of es){const v=e.target.querySelector('video'),r=e.intersectionRatio;if(r>=.1)phones.forEach(p=>p.classList.add('in'));if(r>=.5)v.play().catch(()=>{});else if(r<.35){v.pause();if(!v.muted){v.muted=true;label()}}}},{threshold:[0,.1,.35,.5]});
 const label=()=>phones.forEach((p,i)=>p.querySelector('button').textContent=vids[i].muted?'Sound on':'Sound off');
 phones.forEach((p,i)=>{vio.observe(p);p.querySelector('button').addEventListener('click',()=>{const v=vids[i],on=v.muted;vids.forEach(x=>x.muted=true);v.muted=!on;label();if(on){v.currentTime=0;v.play().catch(()=>{});if(audio.on)$('#sound').click()}})});
+
+/* ---- video strip: arrows, and dragging with a mouse ---- */
+{const r=$('.reels'),[prev,next]=$$('.arrows button'),cards=[...r.children];
+const step=()=>cards[1].offsetLeft-cards[0].offsetLeft,end=()=>r.scrollWidth-r.clientWidth;
+const go=n=>r.scrollTo({left:Math.max(0,Math.min(end(),n*step())),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+const at=()=>r.scrollLeft>end()-4?cards.length-1:Math.round(r.scrollLeft/step());
+const mark=()=>{prev.disabled=r.scrollLeft<4;next.disabled=r.scrollLeft>end()-4};
+prev.addEventListener('click',()=>go(Math.ceil(r.scrollLeft/step()-.05)-1));next.addEventListener('click',()=>go(at()+1));
+if(!coarse)r.addEventListener('scroll',mark,{passive:true});addEventListener('resize',mark);
+let x=null,s0=0,t;
+r.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button||e.target.closest('button'))return;clearTimeout(t);x=e.clientX;s0=r.scrollLeft;r.classList.add('drag');r.setPointerCapture(e.pointerId)});
+r.addEventListener('pointermove',e=>{if(x!==null)r.scrollLeft=s0-(e.clientX-x)});
+for(const n of ['pointerup','pointercancel'])r.addEventListener(n,e=>{if(x===null)return;const d=x-e.clientX,near=Math.round(r.scrollLeft/step());x=null;
+ go(d>50?Math.max(near,Math.floor(s0/step()+.05)+1):d<-50?Math.min(near,Math.ceil(s0/step()-.05)-1):Math.round(s0/step()));t=setTimeout(()=>r.classList.remove('drag'),700)})}
 
 /* ---- design board: user flow of the Kaash app ---- */
 {$$('.board .tabs button').forEach(b=>b.addEventListener('click',()=>{$$('.board .tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('.pan').forEach(p=>p.hidden=p.id!=='b-'+b.dataset.b)}));
@@ -993,7 +1051,7 @@ const darkPicture=async(W,H,dpr)=>{
           if(r.bottom>-40&&r.top<H+40){if(s===gc){globeColors(false);drawG()}im.src=cv.toDataURL(s===gc?'image/png':'image/jpeg',.9);if(s===gc){globeColors(isLight());drawG()}}}catch(e){}
         d.replaceWith(im)}});
     const pn=[...c.querySelectorAll('.pan')];el.querySelectorAll('.pan').forEach((p,i)=>{pn[i].style.overflow='hidden';if(p.scrollLeft)pn[i].firstElementChild.style.translate=-p.scrollLeft+'px 0'});
-    const sg=c.querySelector('.smg'),s0=el.querySelector('.smg');if(sg&&s0.scrollLeft){sg.style.overflow='hidden';[...sg.children].forEach(k=>k.style.translate=-s0.scrollLeft+'px 0')}
+    const sg=[...c.querySelectorAll('.smg,.reels')];el.querySelectorAll('.smg,.reels').forEach((p,i)=>{if(!p.scrollLeft)return;sg[i].style.overflow='hidden';[...sg[i].children].forEach(k=>k.style.translate=-p.scrollLeft+'px 0')});
     const bg=c.querySelector('.bgimg');if(bg)wait.push(asData('me.webp').then(x=>{bg.style.backgroundImage=`url(${x})`}));
     c.querySelectorAll('.alt').forEach(a=>{if(a.closest('.rv'))a.remove()});
     c.style.position='absolute';if(!fixed){c.style.left=b.left+'px';c.style.top=b.top+'px';c.style.width=b.width+'px';c.style.height=b.height+'px';c.style.minHeight='0'}
