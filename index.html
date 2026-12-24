@@ -78,7 +78,7 @@ nav a.act{opacity:1}
 .rv{position:relative}
 .alt{position:absolute;inset:0;z-index:60;color:var(--on);pointer-events:none;clip-path:circle(0 at 0 0)}
 .alt strong{color:var(--on)}
-@media (hover:none){#cur{opacity:0;transition:opacity .4s}#cur.tap{opacity:1}}
+@media (hover:none){#cur{opacity:0}#cur.tap{opacity:1}}
 
 /* ---------- hero ---------- */
 #hero{min-height:100svh;display:grid;place-items:center start;text-align:left;overflow:hidden;padding-top:90px;padding-bottom:40px}
@@ -360,7 +360,7 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
 .eq{display:none}
 @media(hover:none){
   a,button,.row,.rv{-webkit-tap-highlight-color:transparent}
-  .rv{touch-action:pan-y pinch-zoom}
+  .rv{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   nav a:hover span,.links a:hover span{transform:none}
   #theme:hover{background:var(--ink)}
   .phone button,#start,.board .tabs button,.igp,.win{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
@@ -1099,23 +1099,37 @@ $('#sound').addEventListener('click',()=>{audio.toggle();$$('#sound b').forEach(
 const cur=$('#cur'),rvs=$$('.rv');
 let mx=-500,my=-500,cx=-500,cy=-500,r=0,tr=7,hov=null,touch=false,tapT=0,last=performance.now(),seen=false,sweep=null,sweepTo=null;
 const pick=()=>{const el=document.elementFromPoint(mx,my);hov=el&&el.closest('.row,.rv,a,button')};
-addEventListener('pointermove',e=>{if(e.pointerType==='touch'){if(hov&&!sweep){mx=e.clientX;my=e.clientY;tapT=performance.now()-90}return}mx=e.clientX;my=e.clientY;if(!seen){cx=mx;cy=my;seen=true}pick()},{passive:true});
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;touch=false;mx=e.clientX;my=e.clientY;if(!seen){cx=mx;cy=my;seen=true}pick()},{passive:true});
 addEventListener('scroll',()=>{if(seen&&!touch)pick()},{passive:true});
 document.addEventListener('pointerleave',e=>{if(e.pointerType==='touch')return;hov=null;tr=0});
-addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;touch=true;sweep=null;mx=cx=e.clientX;my=cy=e.clientY;const el=document.elementFromPoint(mx,my);hov=el&&el.closest('.rv');if(hov){cur.classList.add('tap');tapT=performance.now()}});
-addEventListener('pointercancel',e=>{if(e.pointerType==='touch'&&!sweep){hov=null;tapT=0}});
+/* fingers: hold (or slide sideways) on a text to get the ball, then move it anywhere. It leaves with the finger.
+   A finger that moves up or down straight away is scrolling, and the ball keeps out of it. */
+let held=null,quick=false;
+const letGo=()=>{if(!held)return;clearTimeout(held.a);clearTimeout(held.b);if(held.on)tapT=performance.now();held=null};
+addEventListener('touchstart',()=>{touch=true;if(sweep){sweep=null;hov=null;quick=true}},{passive:true});
+for(const el of rvs){
+  el.addEventListener('touchstart',e=>{letGo();if(e.touches.length>1||e.target.closest('a,button')||performance.now()-scrollT<120)return;
+    const p=e.touches[0],h=held={x:p.clientX,y:p.clientY,on:false,lock:false};
+    h.show=()=>{if(h.on)return;h.on=true;quick=true;if(r<1){cx=mx;cy=my}cur.classList.add('tap')};
+    mx=h.x;my=h.y;h.a=setTimeout(h.show,85);h.b=setTimeout(()=>{h.lock=true},150)},{passive:true});
+  el.addEventListener('touchmove',e=>{const h=held;if(!h)return;if(e.touches.length>1||!e.cancelable)return letGo();
+    const p=e.touches[0],dx=Math.abs(p.clientX-h.x),dy=Math.abs(p.clientY-h.y);
+    if(!h.lock){if(dx>4&&dx>dy)h.lock=true;else if(dy>7)return letGo()}
+    mx=p.clientX;my=p.clientY;if(h.lock){h.show();e.preventDefault()}},{passive:false});
+  el.addEventListener('touchend',e=>{if(held&&held.lock&&e.cancelable)e.preventDefault();letGo()});
+  el.addEventListener('touchcancel',letGo)}
 const big=()=>Math.min(190,Math.max(120,innerWidth*.115));
 if(coarse&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-  const go=el=>{if(sweep||performance.now()-tapT<2500)return false;touch=true;hov=el;cur.classList.add('tap');el.swept=true;sweep={el,t:performance.now(),y:scrollY};return true};sweepTo=go;
+  const go=el=>{if(sweep||held||performance.now()-tapT<2500)return false;touch=true;quick=false;hov=el;cur.classList.add('tap');el.swept=true;sweep={el,t:performance.now(),y:scrollY};return true};sweepTo=go;
   const sio=new IntersectionObserver(es=>es.forEach(e=>{if(e.target.swept)sio.unobserve(e.target);else if(e.isIntersecting){want=e.target;clearTimeout(settleT);settleT=setTimeout(settle,180)}else if(want===e.target)want=null}),{rootMargin:'-30% 0px -30% 0px',threshold:.6});
   $('#start').addEventListener('click',()=>{setTimeout(()=>{if(scrollY<80)go($('#hero .rv'))},4200);$$('#motto .rv,#said .rv').forEach(x=>sio.observe(x))})}
 let idle=false;
 const loop=t=>{
   const dt=Math.min(64,t-last);last=t;
-  const kp=1-Math.pow(.84,dt/16.67), kr=1-Math.pow(.88,dt/16.67);
+  const fast=touch&&quick,kp=1-Math.pow(fast?.3:.84,dt/16.67),kr=1-Math.pow(fast?(held?.72:.55):.88,dt/16.67);
   if(sweep){const k=(t-sweep.t)/2600,b=sweep.el.getBoundingClientRect();
     if(k>=1){sweep=null;hov=null;tr=0}else{const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;mx=b.left+b.width*(.95-.8*e);my=b.top+b.height*(.12+.76*e);if(k<.05){cx=mx;cy=my}tr=k<.8?big():0}}
-  else if(touch){if(hov&&t-tapT<90){}else if(hov&&t-tapT<1800){tr=big()}else{tr=0;hov=null}}
+  else if(touch){tr=held&&held.on?big():0}
   else if(!seen)tr=0;
   else if(!hov)tr=7;
   else if(hov.classList.contains('row'))tr=0;
@@ -1126,7 +1140,8 @@ const loop=t=>{
   cur.style.transform=`translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0) scale(${(r/200).toFixed(4)})`;
   if(r<1&&idle){requestAnimationFrame(loop);return}idle=r<1;
   for(const el of rvs){const a=el.querySelector(':scope>.alt');if(!a)continue;const b=el.getBoundingClientRect();
-    if(r<1||b.bottom<-300||b.top>innerHeight+300){a.style.clipPath='circle(0 at 0 0)';continue}
+    if(r<1||b.bottom<-300||b.top>innerHeight+300){if(a.cut!==0){a.cut=0;a.style.clipPath='circle(0 at 0 0)'}continue}
+    a.cut=1;
     a.style.clipPath=`circle(${r.toFixed(2)}px at ${(cx-b.left).toFixed(2)}px ${(cy-b.top).toFixed(2)}px)`}
   requestAnimationFrame(loop)};
 requestAnimationFrame(loop);
@@ -1150,7 +1165,7 @@ if(coarse){
 const onScroll=()=>{tick=0;
   if(coarse){const y=scrollY;scrollT=performance.now();clearTimeout(settleT);settleT=setTimeout(settle,180);
     if(sweep&&Math.abs(y-sweep.y)>60){sweep=null;hov=null}
-    if(Math.abs(y-lastY)>8){if(touch&&!sweep)hov=null;$('#theme').classList.toggle('hid',y>lastY&&y>120);lastY=y}
+    if(Math.abs(y-lastY)>8){$('#theme').classList.toggle('hid',y>lastY&&y>120);lastY=y}
     return}
   const h=innerHeight;
   for(const l of lines){const b=l.getBoundingClientRect();const v=Math.min(1,Math.max(0,(h*.85-b.top)/(h*.35)));const p=(v*100).toFixed(1)+'%';if(l.p!==p){l.p=p;l.style.setProperty('--p',p)}}
