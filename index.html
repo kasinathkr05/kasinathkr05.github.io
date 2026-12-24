@@ -337,7 +337,7 @@ footer{padding:30px var(--pad);border-top:1px solid var(--line);font-size:12px;o
   .eq i{width:3px;height:20px;border-radius:2px;background:var(--acc);transform:scaleY(.4);animation:eq 1.1s ease-in-out infinite alternate}
   .eq i:nth-child(2){animation-duration:.8s}.eq i:nth-child(3){animation-duration:1.3s}.eq i:nth-child(4){animation-duration:.95s}
   #sound:has([data-v=off].on) .eq i{animation:none;transform:scaleY(.15);background:var(--ink);opacity:.6}
-  #theme{transition:background .3s,transform .5s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility .3s}
+  #theme{top:calc(20px + env(safe-area-inset-top,0px));transition:background .3s,transform .5s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility .3s}
   body.down #theme:not(.on){transform:translateY(-80px);opacity:0;visibility:hidden}
 
   /* opening + front page */
